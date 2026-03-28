@@ -1,0 +1,273 @@
+<div class="space-y-6">
+
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+    <div>
+      <h2 class="text-2xl font-bold">Utilisateurs</h2>
+      <p class="text-sm text-gray-300">Gestion des comptes et accès au système UVMS</p>
+    </div>
+    <button *ngIf="permissions?.user?.create" (click)="openAddModal()" 
+            class="px-4 py-2 bg-indigo-600 rounded hover:bg-indigo-700 transition mt-2 sm:mt-0">
+      ➕ Nouvel utilisateur
+    </button>
+  </div>
+
+  <!-- Filtres -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-white/10 p-4 rounded-xl">
+    <input type="text" placeholder="🔍 Rechercher par Nom ou Email" [(ngModel)]="search"
+           class="w-full bg-black/30 px-3 py-2 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500" />
+    <select [(ngModel)]="statutFilter"
+            class="w-full bg-black/30 px-3 py-2 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500">
+      <option value="">Statut</option>
+      <option value="true">Actif</option>
+      <option value="false">Inactif</option>
+    </select>
+  </div>
+
+  <!-- Tableau -->
+  <div class="overflow-x-auto bg-white/10 rounded-xl shadow">
+    <table class="min-w-[700px] w-full text-sm">
+      <thead class="bg-black/40 text-gray-300">
+        <tr>
+          <th class="p-3 text-left">ID</th>
+          <th class="p-3 text-left">Nom</th>
+          <th class="p-3 text-left">Email</th>
+          <th class="p-3 text-left">Rôles</th>
+          <th class="p-3 text-left">Statut</th>
+          <th class="p-3 text-left">Créé le</th>
+          <th class="p-3 text-left">Modifié le</th>
+          <th class="p-3 text-center">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let user of filteredUsers" class="border-t border-white/10 hover:bg-white/5">
+          <td class="p-3">{{ user.id }}</td>
+          <td class="p-3 font-semibold">{{ user.name }}</td>
+          <td class="p-3">{{ user.email }}</td>
+          <td class="p-3">
+            <span *ngFor="let r of user.roles || []" class="px-2 py-1 text-xs rounded bg-blue-500/20 text-blue-400 mr-1">
+              {{ r.name }}
+            </span>
+          </td>
+          <td class="p-3">
+            <span [ngClass]="statutColor(user.actif)" class="px-2 py-1 text-xs rounded">
+              {{ user.actif ? 'Actif' : 'Inactif' }}
+            </span>
+          </td>
+          <td class="p-3">{{ user.created_at | date:'dd/MM/yyyy' }}</td>
+          <td class="p-3">{{ user.updated_at | date:'dd/MM/yyyy' }}</td>
+          <td class="p-3 text-center space-x-2">
+            <button (click)="openEdit(user)" class="text-yellow-400 hover:underline">Modifier</button>
+            <button (click)="confirmToggle(user)" class="text-red-400 hover:underline">
+              {{ user.actif ? 'Désactiver' : 'Activer' }}
+            </button>
+            <button (click)="confirmReset(user)" class="text-blue-400 hover:underline">
+              Réinitialiser
+            </button>
+
+          </td>
+
+        </tr>
+      </tbody>
+    </table>
+   
+
+  </div>
+      <!-- Pagination -->
+    <div class="flex items-center justify-between mt-4 px-2">
+
+      <!-- Infos -->
+      <div class="text-sm text-gray-400">
+        Page <span class="font-semibold text-white">{{ currentPage }}</span>
+        sur <span class="font-semibold text-white">{{ lastPage }}</span>
+      </div>
+
+      <!-- Boutons -->
+      <div class="flex items-center space-x-2">
+
+        <!-- Précédent -->
+        <button
+          (click)="loadUsers(currentPage - 1)"
+          [disabled]="currentPage === 1"
+          class="px-3 py-1 rounded-lg bg-white/10 text-gray-300 hover:bg-white/20 disabled:opacity-30 transition">
+          ⬅
+        </button>
+
+        <!-- Pages dynamiques -->
+        <button
+          *ngFor="let page of [].constructor(lastPage); let i = index"
+          (click)="loadUsers(i + 1)"
+          [ngClass]="{
+            'bg-indigo-500 text-white': currentPage === i + 1,
+            'bg-white/10 text-gray-300 hover:bg-white/20': currentPage !== i + 1
+          }"
+          class="px-3 py-1 rounded-lg transition">
+          {{ i + 1 }}
+        </button>
+
+        <!-- Suivant -->
+        <button
+          (click)="loadUsers(currentPage + 1)"
+          [disabled]="currentPage === lastPage"
+          class="px-3 py-1 rounded-lg bg-white/10 text-gray-300 hover:bg-white/20 disabled:opacity-30 transition">
+          ➡
+        </button>
+
+      </div>
+    </div>
+
+  <!-- MODAL AJOUT / MODIFICATION -->
+  <div *ngIf="showAddModal || showEditModal" 
+       class="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+    <div class="bg-[#020617] border border-white/10 shadow-2xl rounded-2xl w-full max-w-md p-6 space-y-5 animate-fadeIn">
+      <div class="flex justify-between items-center border-b border-white/10 pb-3">
+        <h3 class="text-xl font-bold text-indigo-400">
+          {{ showAddModal ? 'Ajouter Utilisateur' : 'Modifier Utilisateur' }}
+        </h3>
+        <button (click)="showAddModal ? closeAddModal() : closeEdit()"
+                class="text-gray-400 hover:text-white transition">✖</button>
+      </div>
+
+      <form (ngSubmit)="showAddModal ? submitAdd() : submitEdit()" class="space-y-5">
+
+        <!-- Nom -->
+        <div class="space-y-1">
+          <label class="text-sm text-gray-400">Nom</label>
+          <input type="text" 
+                 *ngIf="showAddModal" 
+                 [(ngModel)]="formAdd.name" 
+                 name="name" required
+                 class="w-full bg-black/40 px-3 py-2 rounded outline-none focus:ring-2 focus:ring-green-500">
+          <input type="text" 
+                 *ngIf="showEditModal" 
+                 [(ngModel)]="editData.name" 
+                 name="name" required
+                 class="w-full bg-black/40 px-3 py-2 rounded outline-none focus:ring-2 focus:ring-green-500">
+        </div>
+
+        <!-- Email -->
+        <div class="space-y-1">
+          <label class="text-sm text-gray-400">Email</label>
+          <input type="email" 
+                 *ngIf="showAddModal" 
+                 [(ngModel)]="formAdd.email" 
+                 name="email" required
+                 class="w-full bg-black/40 px-3 py-2 rounded outline-none focus:ring-2 focus:ring-green-500">
+          <input type="email" 
+                 *ngIf="showEditModal" 
+                 [(ngModel)]="editData.email" 
+                 name="email" required
+                 class="w-full bg-black/40 px-3 py-2 rounded outline-none focus:ring-2 focus:ring-green-500">
+        </div>
+
+        <!-- Mot de passe (ajout uniquement) -->
+        <div *ngIf="showAddModal" class="space-y-1">
+          <label class="text-sm text-gray-400">Mot de passe</label>
+          <input type="password" [(ngModel)]="formAdd.password" name="password" required
+                 class="w-full bg-black/40 px-3 py-2 rounded outline-none focus:ring-2 focus:ring-green-500">
+        </div>
+
+        <!-- Roles -->
+        <div class="space-y-1">
+          <label class="text-sm text-gray-400">Rôles</label>
+          <select *ngIf="showAddModal" [(ngModel)]="formAdd.role" name="role" 
+                  class="w-full bg-black/40 px-3 py-2 rounded outline-none focus:ring-2 focus:ring-green-500">
+            <option *ngFor="let r of allRoles" [value]="r.name">{{ r.name }}</option>
+          </select>
+          <select *ngIf="showEditModal" [(ngModel)]="editData.role" name="role" 
+                  class="w-full bg-black/40 px-3 py-2 rounded outline-none focus:ring-2 focus:ring-green-500">
+            <option *ngFor="let r of allRoles" [value]="r.name">{{ r.name }}</option>
+          </select>
+        </div>  
+
+        <div class="flex flex-col sm:flex-row justify-end gap-3 pt-4 border-t border-white/10">
+          <button type="button" (click)="showAddModal ? closeAddModal() : closeEdit()"
+                  class="px-4 py-2 bg-white/10 hover:bg-white/20 rounded-lg transition">Annuler</button>
+          <button type="submit"
+                  class="px-4 py-2 bg-green-600 hover:bg-green-700 rounded-lg transition">
+            {{ showAddModal ? 'Ajouter' : 'Modifier' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL ACTIVATION/DESACTIVATION -->
+  <div *ngIf="showToggleModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+    <div class="bg-[#020617] border border-white/10 shadow-2xl rounded-2xl w-full max-w-md p-6 space-y-5 animate-fadeIn">
+      <div class="text-center">
+        <h3 class="text-xl font-bold text-red-400">Confirmation</h3>
+        <p class="text-gray-300 mt-2">
+          Êtes-vous sûr de vouloir {{ toggleTarget?.actif ? 'désactiver' : 'activer' }} cet utilisateur ?
+        </p>
+      </div>
+      <div class="flex flex-col sm:flex-row justify-center gap-4 pt-4 border-t border-white/10">
+        <button (click)="cancelToggle()" class="px-4 py-2 bg-white/10 hover:bg-white/20 rounded-lg transition">Annuler</button>
+        <button (click)="performToggle()" class="px-4 py-2 bg-red-600 hover:bg-red-700 rounded-lg transition">
+          {{ toggleTarget?.actif ? 'Désactiver' : 'Activer' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL RÉINITIALISATION MOT DE PASSE -->
+<div *ngIf="showResetModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+  <div class="bg-[#020617] border border-white/10 shadow-2xl rounded-2xl w-full max-w-md p-6 space-y-5 animate-fadeIn">
+    <div class="text-center">
+      <h3 class="text-xl font-bold text-blue-400">Confirmation</h3>
+      <p class="text-gray-300 mt-2">
+        Voulez-vous vraiment réinitialiser le mot de passe de <strong>{{ resetTarget?.name }}</strong> ?
+      </p>
+    </div>
+    <div class="flex flex-col sm:flex-row justify-center gap-4 pt-4 border-t border-white/10">
+      <button (click)="cancelReset()" class="px-4 py-2 bg-white/10 hover:bg-white/20 rounded-lg transition">Annuler</button>
+      <button (click)="performReset()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg transition">Confirmer</button>
+    </div>
+  </div>
+</div>
+
+
+  <!-- TOAST -->
+  <div *ngIf="showToast"
+       class="fixed top-0 left-0 w-full z-50 px-6 py-4 text-white text-center font-medium shadow-lg transition-all duration-300"
+       [ngClass]="{
+         'bg-green-600/50': toastType==='success',
+         'bg-red-600': toastType==='error',
+         'bg-blue-600/50': toastType==='info'
+       }">
+    {{ toastMessage }}
+  </div>
+
+  
+  <!-- TOAST RÉINITIALISATION MOT DE PASSE -->
+  <div *ngIf="showResetToast"
+      class="fixed top-1/4 left-1/2 transform -translate-x-1/2 -translate-y-1/2 
+              z-50 max-w-md w-full bg-gradient-to-r from-indigo-900 to-indigo-950
+              text-white p-6 rounded-2xl shadow-2xl flex flex-col items-center space-y-3 animate-fadeIn">
+
+    <h2 class="text-xl font-bold">Mot de passe réinitialisé ! </h2>
+
+    <p class="text-center">
+      <strong>Utilisateur :</strong> {{ resetToastUser?.name }}
+    </p>
+
+     <p class="text-center">
+      <strong>Email:</strong> {{resetToastUser?.email}}
+    </p>
+
+    
+    <div class="flex items-center gap-2 bg-white/10 px-4 py-2 rounded-lg w-full justify-between cursor-pointer"
+        (click)="copyPassword(resetToastPassword)">
+      <span class="font-mono text-lg">{{ resetToastPassword }}</span>
+      <button class="bg-white/20 hover:bg-white/30 text-white px-2 py-1 rounded-lg text-sm">
+        Copier
+      </button>
+    </div>
+
+    <small class="text-white/50">Cliquez pour copier le mot de passe</small>
+  </div>
+
+
+
+</div>
+

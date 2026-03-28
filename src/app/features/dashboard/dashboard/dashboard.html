@@ -1,0 +1,200 @@
+<div *ngIf="!loading" class="text-white">
+
+  <div class="p-4 sm:p-6 space-y-6">
+
+    <!-- Welcome Card -->
+    <div class="bg-white/10 backdrop-blur rounded-xl p-4 sm:p-6 shadow-lg flex flex-col md:flex-row md:justify-between md:items-center gap-4">
+      <div>
+        <h2 class="text-lg sm:text-xl font-semibold mb-2 animate-bounce">👋 Bienvenue</h2>
+        <p class="text-gray-300 text-xs sm:text-sm md:text-base">
+          Vous êtes connecté au système UVMS. Gérez vos opérations en toute sécurité.
+        </p>
+      </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+
+      <!-- Déblocages -->
+      <div class="bg-white/10 backdrop-blur p-3 sm:p-6 rounded-xl shadow-lg border-l-4 border-blue-400">
+        <p class="text-gray-300 text-xs sm:text-sm font-semibold uppercase">Déblocages (aujourd'hui)</p>
+        <h3 class="text-2xl sm:text-3xl font-bold mt-1 text-green-400">{{ dashboard.dernier_deblocage_ouvert.reste| number }}</h3>
+        <ul class="text-gray-300 mt-2 space-y-1 text-xs sm:text-sm">
+          
+          <li>Montant débloqué Aujoud'hui : <span class="text-green-400 font-semibold">{{ dashboard.deblocage.debloque | number }}</span></li>
+          <li>Montant utilisé  Aujourd'hui : <span class="text-green-400 font-semibold">{{ dashboard.deblocage.utilise | number }}</span></li>
+          
+          <li>Reste : <span class="text-green-400 font-semibold">{{ dashboard.deblocage.reste | number }}</span></li>
+        </ul>
+      </div>
+
+      <!-- Commandes -->
+      <div class="bg-white/10 backdrop-blur p-3 sm:p-6 rounded-xl shadow-lg border-l-4 border-blue-400">
+        <p class="text-gray-300 text-xs sm:text-sm font-semibold uppercase">Commandes UV (aujourd'hui)</p>
+        <h3 class="text-2xl sm:text-3xl font-bold mt-1">{{ dashboard.commandes.total }}</h3>
+        <p class="text-gray-300 text-xs sm:text-sm mt-1">
+          Somme total: <span class="text-green-400 font-semibold">{{ dashboard.commandes.somme | number }}</span>
+        </p>
+        <ul class="text-gray-300 mt-2 space-y-1 text-xs sm:text-sm">
+          <li>Commandées : <span [ngClass]="statutColor('commandee')" class="px-2 py-1 rounded text-xs sm:text-sm">{{ dashboard.commandes.par_statut.commande }}</span></li>
+          <li>Reçues partiellement : <span [ngClass]="statutColor('recue_partiellement')" class="px-2 py-1 rounded text-xs sm:text-sm">{{ dashboard.commandes.par_statut.recu_partiel }}</span></li>
+          <li>Reçues totalement : <span [ngClass]="statutColor('recue_totalement')" class="px-2 py-1 rounded text-xs sm:text-sm">{{ dashboard.commandes.par_statut.recu_total }}</span></li>
+          <li>En retard : <span [ngClass]="statutColor('en_retard')" class="px-2 py-1 rounded text-xs sm:text-sm">{{ dashboard.commandes.par_statut.en_retard }}</span></li>
+        </ul>
+      </div>
+
+      <!-- Réceptions -->
+      <div class="bg-white/10 backdrop-blur p-3 sm:p-6 rounded-xl shadow-lg border-l-4 border-blue-400">
+        <p class="text-gray-300 text-xs sm:text-sm font-semibold uppercase">Réceptions (aujourd'hui)</p>
+        <h3 class="text-2xl sm:text-3xl font-bold mt-1">{{ dashboard.receptions.total }}</h3>
+        <p class="text-gray-300 text-xs sm:text-sm mt-1">
+          Somme total: <span class="text-green-400 font-semibold">{{ dashboard.receptions.somme | number }}</span>
+        </p>
+      </div>
+
+      <!-- Partenaires -->
+      <div class="bg-white/10 backdrop-blur p-3 sm:p-6 rounded-xl shadow-lg border-l-4 border-indigo-400">
+        <p class="text-gray-300 text-xs sm:text-sm font-semibold uppercase">Partenaires</p>
+        <h3 class="text-2xl sm:text-3xl font-bold mt-1">{{ dashboard.partenaires.total }}</h3>
+      </div>
+
+    </div>
+
+    <!-- Tableaux -->
+
+        <!-- Dettes par partenaire -->
+    <h2 class="text-lg sm:text-xl font-semibold text-gray-200 mb-2 animate-pulse">
+      Solde par partenaire
+    </h2>
+
+    <div class="overflow-x-auto bg-white/10 rounded-xl shadow-lg">
+      <table class="w-full text-xs sm:text-sm">
+        <thead class="bg-black/40 text-gray-300">
+          <tr>
+            <th class="p-2 sm:p-3 text-left">#</th>
+            <th class="p-2 sm:p-3 text-left">Partenaire</th>
+            <th class="p-2 sm:p-3 text-left">Solde UV</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let d of dashboard.dettes; let i = index" 
+              class="border-t border-white/10 hover:bg-white/5 cursor-pointer">
+            <td class="p-2 sm:p-3">{{ i + 1 }}</td>
+            <td class="p-2 sm:p-3">{{ d.nom }}</td>
+            <td class="p-2 sm:p-3 font-semibold"
+                [ngClass]="{ 'text-red-400': d.dette > 0, 'text-green-400': d.dette == 0 }">
+              {{ d.dette | number }}
+            </td>
+          </tr>
+
+          <tr *ngIf="!loading && dashboard.dettes.length === 0">
+            <td colspan="3" class="text-center p-4 text-gray-400">
+              Aucune dette trouvée
+            </td>
+          </tr>
+        </tbody>
+
+      </table>
+      
+    </div>
+    <div class="text-right mt-2">
+      <a
+        [routerLink]="['/partenaires']"
+        class="text-blue-400 hover:underline text-sm sm:text-base font-semibold">
+        Voir plus
+      </a>
+    </div>
+
+    <div class="space-y-6">
+       <h2 class="text-lg sm:text-xl font-semibold text-gray-200 mb-2 animate-pulse">
+        Liste des commandes recentes
+      </h2>
+      <!-- Dernières commandes -->
+    <div class="overflow-x-auto bg-white/10 rounded-xl shadow-lg">
+      <table class="w-full text-xs sm:text-sm">
+        <thead class="bg-black/40 text-gray-300">
+          <tr>
+            <th class="p-2 sm:p-3 text-left">#</th>
+            <th class="p-2 sm:p-3 text-left">Ref commande</th>
+            <th class="p-2 sm:p-3 text-left">Partenaire</th>
+            <th class="p-2 sm:p-3 text-left">Date</th>
+            <th class="p-2 sm:p-3 text-left">Uv commandées</th>
+            <th class="p-2 sm:p-3 text-left">Uv reçues</th>
+            <th class="p-2 sm:p-3 text-left">Reste Uv</th>
+            <th class="p-2 sm:p-3 text-left">Statut</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let cmd of dashboard.dernieres_commandes; let i = index" class="border-t border-white/10 hover:bg-white/5">
+            <td class="p-2 sm:p-3">{{ i + 1 }}</td>
+            <td class="p-2 sm:p-3">{{ cmd.reference }}</td>
+            <td class="p-2 sm:p-3">{{ cmd.partenaire?.nom || '-' }}</td>
+            <td class="p-2 sm:p-3">{{ cmd.created_at | date:'dd/MM/yyyy' }}</td>
+            <td class="p-2 sm:p-3 font-semibold text-green-400">{{ cmd.uv_commandee | number }}</td>
+            <td class="p-2 sm:p-3 font-semibold text-green-400">{{ cmd.uv_recue | number }}</td>
+            <td class="p-2 sm:p-3 font-semibold text-red-400">{{ cmd.reste_uv | number }}</td>
+            <td class="p-2 sm:p-3">
+              <span [ngClass]="statutColor(cmd.statut)" class="px-2 py-1 rounded text-xs sm:text-sm">{{ cmd.statut }}</span>
+            </td>
+          </tr>
+          <tr *ngIf="!loading && dashboard.dernieres_commandes.length === 0">
+            <td colspan="8" class="text-center p-4 text-gray-400">Aucune commande trouvée</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+   <div class="text-right mt-2">
+    <a
+      [routerLink]="['/gestion-uv/commandes']"
+      class="text-blue-400 hover:underline text-sm sm:text-base font-semibold">
+      Voir plus
+    </a>
+  </div>
+
+      <!-- Dernières réceptions -->
+       <h2 class="text-lg sm:text-xl font-semibold text-gray-200 mb-2 animate-pulse">
+        Liste des réceptions recentes
+      </h2>
+      <div class="overflow-x-auto bg-white/10 rounded-xl shadow-lg">
+        <table class="w-full text-xs sm:text-sm">
+          <thead class="bg-black/40 text-gray-300">
+            <tr>
+              <th class="p-2 sm:p-3 text-left">#</th>
+              <th class="p-2 sm:p-3 text-left">Réception</th>
+              <th class="p-2 sm:p-3 text-left">Ref commande</th>
+              <th class="p-2 sm:p-3 text-left">Partenaire</th>
+              <th class="p-2 sm:p-3 text-left">UV reçues</th>
+              <th class="p-2 sm:p-3 text-left">Date réception</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let rec of dashboard.dernieres_receptions; let i = index" class="border-t border-white/10 hover:bg-white/5">
+              <td class="p-2 sm:p-3">{{ i + 1 }}</td>
+              <td class="p-2 sm:p-3">{{ rec.reference || '-' }}</td>
+              <td class="p-2 sm:p-3">{{ rec.commande?.reference }}</td>
+              <td class="p-2 sm:p-3">{{ rec.commande?.partenaire?.nom }}</td>
+              <td class="p-2 sm:p-3 font-semibold text-green-400">{{ rec.uv_recue | number }}</td>
+              <td class="p-2 sm:p-3">{{ rec.created_at | date:'dd/MM/yyyy' }}</td>
+            </tr>
+            <tr *ngIf="!loading && dashboard.dernieres_receptions.length === 0">
+              <td colspan="6" class="text-center p-4 text-gray-400">Aucune réception trouvée</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="text-right mt-2">
+        <a
+          [routerLink]="['/gestion-uv/receptions']"
+          class="text-blue-400 hover:underline text-sm sm:text-base font-semibold">
+          Voir plus
+        </a>
+      </div>
+
+    </div>
+    
+  </div>
+    
+
+   
+
+</div>

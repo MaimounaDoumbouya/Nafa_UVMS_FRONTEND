@@ -1,0 +1,179 @@
+<div class="min-h-screen flex flex-col md:flex-row bg-gradient-to-br from-slate-900 via-indigo-900 to-blue-900 text-white">
+
+  <!-- SIDEBAR -->
+  <aside
+    [class.hidden]="!isSidebarOpen"
+    class="fixed top-0 left-0 h-screen w-64 z-50
+           bg-black/5 backdrop-blur border-r border-white/10
+           overflow-y-auto
+           md:block">
+
+    <div class="p-6 text-xl text-center font-bold">
+      <!-- Logo ou titre -->
+    </div>
+
+    <nav class="px-4 space-y-2">
+
+      <a routerLink="/dashboard"
+         (click)="closeSidebarOnMobile()"
+         class="block px-4 py-2 rounded hover:bg-white/10">
+        Dashboard
+      </a>
+
+      <a routerLink="/gestion-uv"
+         (click)="closeSidebarOnMobile()"
+         class="block px-4 py-2 rounded hover:bg-white/10">
+        Gestion des UV
+      </a>
+
+      <!-- DEBLOCAGES -->
+      <div>
+        <button
+          (click)="toggleDeblocage()"
+          class="w-full text-left px-4 py-2 rounded hover:bg-white/10 flex justify-between items-center">
+          Déblocages
+          <span>{{ isDeblocageOpen ? '▾' : '▸' }}</span>
+        </button>
+
+        <div *ngIf="isDeblocageOpen" class="ml-0 md:ml-4 mt-2 space-y-1">
+          <a routerLink="/deblocages/global"
+             (click)="closeSidebarOnMobile()"
+             class="block px-4 py-2 text-white/60 rounded hover:bg-white/10">
+            Global
+          </a>
+
+          <a routerLink="/deblocages/details"
+             (click)="closeSidebarOnMobile()"
+             class="block px-4 py-2 text-white/60 rounded hover:bg-white/10">
+            Détails
+          </a>
+        </div>
+      </div>
+
+      <a routerLink="/partenaires"
+         (click)="closeSidebarOnMobile()"
+         class="block px-4 py-2 rounded hover:bg-white/10">
+        Partenaires
+      </a>
+
+      <!-- PARAMETRES -->
+      <div>
+        <button
+          (click)="toggleSettings()"
+          class="w-full text-left px-4 py-2 rounded hover:bg-white/10 flex justify-between items-center">
+          Paramètres
+          <span>{{ isSettingsOpen ? '▾' : '▸' }}</span>
+        </button>
+
+        <div *ngIf="isSettingsOpen" class="ml-0 md:ml-4 mt-2 space-y-1">
+          <a routerLink="/parametres/modes-paiement"
+             (click)="closeSidebarOnMobile()"
+             class="block px-4 py-2 text-white/60 rounded hover:bg-white/10">
+            Mode de paiement
+          </a>
+
+          <a routerLink="/parametres/banques"
+             (click)="closeSidebarOnMobile()"
+             class="block px-4 py-2 text-white/60 rounded hover:bg-white/10">
+            Banque
+          </a>
+
+          <a *ngIf="permissions?.user?.view"
+            routerLink="/parametres/users"
+            (click)="closeSidebarOnMobile()"
+            class="block px-4 py-2 text-white/60 rounded hover:bg-white/10">
+            Utilisateurs
+          </a>
+
+
+          <a *ngIf="permissions?.logAudit?.viewAny"
+            routerLink="/parametres/logs"
+            (click)="closeSidebarOnMobile()"
+            class="block px-4 py-2 text-white/60 rounded hover:bg-white/10">
+            Activités
+          </a>
+
+        </div>
+      </div>
+
+    </nav>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="flex-1 flex flex-col md:ml-64">
+
+    <!-- HEADER -->
+    <header class="sticky top-0 z-40
+               px-4 sm:px-6 py-3 sm:py-4
+               bg-black/5 backdrop-blur
+               border-b border-white/10
+               flex justify-between items-center">
+
+
+      <button
+        class="md:hidden px-2 py-1 sm:px-3 sm:py-2 rounded bg-white/10 hover:bg-white/20 text-sm sm:text-base"
+        (click)="toggleSidebar()">
+        ☰
+      </button>
+
+      <h1 class="text-lg sm:text-xl font-bold text-center flex-1 md:text-left md:flex-none">
+        Tableau de bord UVMS
+      </h1>
+
+     <div class="relative">
+      <!-- Nom et rôle cliquable -->
+      <button (click)="toggleUserMenu()" class="flex flex-col items-end focus:outline-none">
+        <div class="font-semibold text-white">{{ user?.name }}</div>
+        <div class="text-white/70 text-xs">
+          {{ user?.roles?.join(', ') || 'Aucun rôle' }}
+        </div>
+      </button>
+
+      <!-- Menu flottant -->
+      <div *ngIf="showUserMenu"
+     class="absolute right-0 mt-2 w-40 bg-slate-900 text-white rounded-lg shadow-2xl overflow-hidden z-50 animate-fadeIn">
+
+        <button (click)="goToProfile()"
+                class="w-full text-left px-4 py-2 hover:bg-gray-800 transition">
+          Profil
+        </button>
+        <button (click)="logout()"
+                class="w-full text-left px-4 py-2 hover:bg-red-600 hover:text-white transition">
+          Déconnexion
+        </button>
+      </div>
+    </div>
+
+
+
+    </header>
+
+    <!-- CONTENT -->
+    <main class="flex-1 p-6 overflow-y-auto">
+      <router-outlet></router-outlet>
+    </main>
+
+  </div>
+
+  <!-- ================== MODAL CONFIRMATION LOGOUT ================== -->
+<div *ngIf="showLogoutModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50">
+  <div class="bg-[#020617] border border-white/10 shadow-2xl rounded-2xl w-full max-w-md p-6 space-y-5 animate-fadeIn">
+    <div class="text-center">
+      <h3 class="text-xl font-bold text-red-400">Confirmation</h3>
+      <p class="text-gray-300 mt-2">
+        Êtes-vous sûr de vouloir vous déconnecter ?
+      </p>
+    </div>
+    <div class="flex justify-center gap-4 pt-4 border-t border-white/10">
+      <button (click)="cancelLogout()" class="px-4 py-2 bg-white/10 hover:bg-white/20 rounded-lg transition">
+        Annuler
+      </button>
+      <button (click)="confirmLogout()" class="px-4 py-2 bg-red-600 hover:bg-red-700 rounded-lg transition">
+        Déconnexion
+      </button>
+    </div>
+  </div>
+</div>
+
+
+</div>

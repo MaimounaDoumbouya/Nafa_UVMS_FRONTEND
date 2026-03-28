@@ -1,0 +1,190 @@
+<div
+  class="min-h-screen flex items-center justify-center
+         bg-gradient-to-br from-slate-900 via-indigo-900 to-blue-900">
+
+  <!-- Card -->
+  <div
+    class="w-full max-w-md
+           bg-white/95 backdrop-blur
+           rounded-2xl shadow-2xl
+           p-8 border border-indigo-100">
+
+    <!-- Logo / Title -->
+    <div class="text-center mb-8">
+
+      <div
+        class="mx-auto w-16 h-16 mb-4
+               flex items-center justify-center
+               rounded-full
+               bg-gradient-to-br from-indigo-600 to-blue-600
+               text-white text-2xl font-bold shadow-lg">
+        U
+      </div>
+
+      <h1 class="text-3xl font-bold text-indigo-700">
+        UVMS
+      </h1>
+
+      <p class="text-gray-500 text-sm mt-1">
+        UV Management System
+      </p>
+
+    </div>
+
+    <!-- Form -->
+    <form (ngSubmit)="login()" class="space-y-6">
+
+      <!-- Error -->
+      <div
+        *ngIf="error"
+        class="bg-red-100 text-red-700 p-3 rounded-lg text-sm text-center">
+        {{ error }}
+      </div>
+
+      <!-- Email -->
+      <div>
+
+        <label
+          class="block text-sm font-semibold text-gray-700 mb-1">
+          Adresse Email
+        </label>
+
+        <div class="relative">
+
+          <input
+            type="email"
+            name="email"
+            [(ngModel)]="email"
+            required
+            placeholder="user@nafafs.com"
+
+            class="w-full pl-11 pr-4 py-3
+                   rounded-lg border border-gray-300
+                   focus:ring-2 focus:ring-indigo-500
+                   focus:border-indigo-500
+                   outline-none transition" />
+
+          <span class="absolute left-3 top-3.5 text-indigo-400">
+            <svg xmlns="http://www.w3.org/2000/svg"
+                class="w-5 h-5"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="2">
+              <path stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+            </svg>
+          </span>
+
+
+        </div>
+
+      </div>
+
+      <!-- Password -->
+      <div>
+
+        <label
+          class="block text-sm font-semibold text-gray-700 mb-1">
+          Mot de passe
+        </label>
+
+        <div class="relative">
+
+          <input
+            type="password"
+            name="password"
+            [(ngModel)]="password"
+            required
+            placeholder="********"
+
+            class="w-full pl-11 pr-4 py-3
+                   rounded-lg border border-gray-300
+                   focus:ring-2 focus:ring-indigo-500
+                   focus:border-indigo-500
+                   outline-none transition" />
+
+        <span class="absolute left-3 top-3.5 text-indigo-400">
+
+            <svg xmlns="http://www.w3.org/2000/svg"
+                class="w-5 h-5"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="2">
+              <path stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M12 11c1.657 0 3-1.343 3-3V6a3 3 0 00-6 0v2c0 1.657 1.343 3 3 3z" />
+              <path stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M6 11h12a2 2 0 012 2v7a2 2 0 01-2 2H6a2 2 0 01-2-2v-7a2 2 0 012-2z" />
+            </svg>
+          </span>
+
+        </div>
+
+      </div>
+
+      <!-- Button -->
+      <button
+        type="submit"
+        [disabled]="loading"
+
+        class="w-full
+               bg-gradient-to-r from-indigo-600 to-blue-600
+               text-white font-semibold
+               py-3 rounded-lg shadow-lg
+
+               hover:from-indigo-700 hover:to-blue-700
+               hover:shadow-xl hover:scale-[1.02]
+
+               disabled:opacity-60 disabled:cursor-not-allowed
+
+               transition-all duration-200">
+
+        {{ loading ? 'Connexion...' : 'Connexion sécurisée' }}
+
+      </button>
+
+    </form>
+
+    <!-- Footer -->
+    <div
+      class="text-center mt-8 text-sm text-gray-500">
+
+      © {{ currentYear }} • UVMS
+
+    </div>
+
+  </div>
+
+    <div *ngIf="showToast"
+      class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 px-6 py-3 min-w-[250px] max-w-lg rounded-lg shadow-lg text-white text-sm font-medium animate-slideIn"
+      [ngClass]="{
+        'bg-green-500': toastType==='success',
+        'bg-red-500': toastType==='error',
+        'bg-blue-500': toastType==='info'
+      }">
+      
+    <!-- Icône -->
+    <svg *ngIf="toastType==='success'" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none"
+        viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+    </svg>
+    <svg *ngIf="toastType==='error'" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none"
+        viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+    </svg>
+    <svg *ngIf="toastType==='info'" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none"
+        viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01"/>
+    </svg>
+
+    <!-- Message -->
+    <span class="truncate">{{ toastMessage }}</span>
+</div>
+
+
+
+</div>

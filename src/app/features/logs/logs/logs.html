@@ -1,0 +1,137 @@
+<div class="space-y-6 p-4 sm:p-6">
+
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+    <div>
+      <h2 class="text-2xl font-bold">Journaux d’activités</h2>
+      <p class="text-sm text-gray-300">Suivi des actions et opérations du système UVMS</p>
+    </div>
+    <button class="px-4 py-2 bg-indigo-600 rounded hover:bg-indigo-700 transition w-full sm:w-auto">
+      Exporter
+    </button>
+  </div>
+
+  <!-- Filtres -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4 bg-white/10 p-4 rounded-xl">
+    <!-- Utilisateur -->
+    <input type="text"
+          [(ngModel)]="filterUser"
+          (input)="applyFilters()"
+          placeholder="Utilisateur"
+          class="w-full bg-black/30 px-3 py-2 rounded outline-none focus:ring-2 focus:ring-indigo-500">
+
+    <!-- Action -->
+    <input type="text"
+          [(ngModel)]="filterAction"
+          (input)="applyFilters()"
+          placeholder="Action"
+          class="w-full bg-black/30 px-3 py-2 rounded outline-none focus:ring-2 focus:ring-indigo-500">
+
+    <!-- Entité -->
+    <input type="text"
+          [(ngModel)]="filterEntite"
+          (input)="applyFilters()"
+          placeholder="Entité"
+          class="w-full bg-black/30 px-3 py-2 rounded outline-none focus:ring-2 focus:ring-indigo-500">
+
+    <!-- IP -->
+    <input type="text"
+          [(ngModel)]="filterIp"
+          (input)="applyFilters()"
+          placeholder="Adresse IP"
+          class="w-full bg-black/30 px-3 py-2 rounded outline-none focus:ring-2 focus:ring-indigo-500">
+
+    <!-- Date -->
+    <input type="date"
+          [(ngModel)]="filterDate"
+          (change)="applyFilters()"
+          placeholder="Date"
+          class="w-full bg-black/30 px-3 py-2 rounded outline-none focus:ring-2 focus:ring-indigo-500">
+  </div>
+
+
+  <!-- Tableau -->
+  <div class="overflow-x-auto bg-white/10 rounded-xl shadow">
+    <table class="w-full text-sm min-w-[800px]">
+      <thead class="bg-black/40 text-gray-300">
+        <tr>
+          <th class="p-3 text-left">ID</th>
+          <th class="p-3 text-left">Utilisateur</th>
+          <th class="p-3 text-left">Action</th>
+          <th class="p-3 text-left">Entité</th>
+          <th class="p-3 text-left">ID Entité</th>
+          <th class="p-3 text-left">IP</th>
+          <th class="p-3 text-left">Date</th>
+          <th class="p-3 text-center">Détails</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let log of filteredLogs" class="border-t border-white/10 hover:bg-white/5">
+          <td class="p-3">{{ log.id }}</td>
+          <td class="p-3">{{ log.user?.name || 'Système' }}</td>
+          <td class="p-3 text-indigo-400 font-semibold">{{ log.action }}</td>
+          <td class="p-3">{{ log.entite }}</td>
+          <td class="p-3">{{ log.entite_id || '-' }}</td>
+          <td class="p-3">{{ log.ip || '-' }}</td>
+          <td class="p-3">{{ log.created_at | date:'dd/MM/yyyy HH:mm' }}</td>
+          <td class="p-3 text-center">
+            <button (click)="openJson(log.donnees)" class="text-blue-400 hover:underline">Voir JSON</button>
+          </td>
+        </tr>
+        <tr *ngIf="filteredLogs.length === 0">
+          <td colspan="8" class="p-6 text-center text-gray-400">Aucun journal trouvé</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  <div class="flex items-center justify-between mt-4 px-2">
+    <div class="text-sm text-gray-400">
+      Page <span class="font-semibold text-white">{{ currentPage }}</span>
+      sur <span class="font-semibold text-white">{{ lastPage }}</span>
+    </div>
+
+    <div class="flex items-center space-x-2">
+      <button
+        (click)="loadLogs(currentPage - 1)"
+        [disabled]="currentPage === 1"
+        class="px-3 py-1 rounded-lg bg-white/10 text-gray-300 hover:bg-white/20 disabled:opacity-30 transition">
+        ⬅
+      </button>
+
+      <button
+        *ngFor="let page of [].constructor(lastPage); let i = index"
+        (click)="loadLogs(i + 1)"
+        [ngClass]="{
+          'bg-indigo-500 text-white': currentPage === i + 1,
+          'bg-white/10 text-gray-300 hover:bg-white/20': currentPage !== i + 1
+        }"
+        class="px-3 py-1 rounded-lg transition">
+        {{ i + 1 }}
+      </button>
+
+      <button
+        (click)="loadLogs(currentPage + 1)"
+        [disabled]="currentPage === lastPage"
+        class="px-3 py-1 rounded-lg bg-white/10 text-gray-300 hover:bg-white/20 disabled:opacity-30 transition">
+        ➡
+      </button>
+    </div>
+  </div>
+
+
+  <!-- MODAL JSON -->
+  <div *ngIf="showJsonModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+    <div class="bg-[#020617] border border-white/10 shadow-2xl rounded-2xl w-full max-w-2xl p-6 space-y-4 animate-fadeIn">
+      <h3 class="text-lg font-bold text-indigo-400">📄 Détails JSON</h3>
+      <pre class="bg-black/40 p-4 rounded text-sm overflow-auto max-h-[400px] text-gray-200">
+{{ selectedJson | json }}
+      </pre>
+      <div class="text-right pt-3 border-t border-white/10">
+        <button (click)="closeJson()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 rounded transition">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+</div>

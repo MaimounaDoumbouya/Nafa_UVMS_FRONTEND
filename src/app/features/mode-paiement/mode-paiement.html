@@ -1,0 +1,207 @@
+<div class="space-y-6 p-4 sm:p-6">
+
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+    <div>
+      <h2 class="text-2xl font-bold">Modes de paiement</h2>
+      <p class="text-sm text-gray-300">Gestion des modes de paiement UV</p>
+    </div>
+    <button *ngIf="permissions?.modePaiement?.create" (click)="openAddModal()" 
+            class="px-4 py-2 bg-indigo-600 rounded hover:bg-indigo-700 transition w-full sm:w-auto">
+      ➕ Nouveau mode
+    </button>
+  </div>
+
+  <!-- Filtres -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-white/10 p-4 rounded-xl">
+    <input type="text" [(ngModel)]="search" placeholder="🔍 Libellé" 
+           class="bg-black/30 px-3 py-2 rounded outline-none focus:ring-2 focus:ring-indigo-500 w-full">
+    <select [(ngModel)]="typeFilter" 
+            class="bg-black/30 px-3 py-2 rounded outline-none focus:ring-2 focus:ring-indigo-500 w-full">
+      <option value="">Type</option>
+      <option value="espece">Espèce</option>
+      <option value="cheque">Chèque</option>
+      <option value="virement">Virement</option>
+      <option value="autre">Autre</option>
+    </select>
+  </div>
+
+  <!-- Tableau -->
+  <div class="overflow-x-auto bg-white/10 rounded-xl shadow">
+    <table class="w-full text-sm md:text-base min-w-[600px]">
+      <thead class="bg-black/40 text-gray-300">
+        <tr>
+          <th class="p-3 text-left">N°</th>
+          <th class="p-3 text-left">Libellé</th>
+          <th class="p-3 text-left">Type</th>
+          <th class="p-3 text-left">Créé le</th>
+          <th *ngIf="permissions?.modePaiement?.update || permissions?.modePaiement?.delete" class="p-3 text-center">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr  *ngFor="let m of filteredModes; let i = index" 
+            class="border-t border-white/10 hover:bg-white/5">
+          <td class="p-3">{{ i + 1 }}</td>
+          <td class="p-3">{{ m.libelle }}</td>
+          <td class="p-3 capitalize">{{ m.type }}</td>
+          <td class="p-3">{{ m.created_at | date:'dd/MM/yyyy' }}</td>
+          <td *ngIf="permissions?.modePaiement?.update || permissions?.modePaiement?.delete" class="p-3 text-center space-x-2 flex flex-col sm:flex-row justify-center gap-1 sm:gap-2">
+            <button *ngIf="permissions?.modePaiement?.update" (click)="openModifier(m)" class="text-yellow-400 hover:underline">Modifier</button>
+            <button *ngIf="permissions?.modePaiement?.delete" (click)="openConfirmModal(m)" class="text-red-400 hover:underline">Supprimer</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination Mode Paiement -->
+<div class="flex items-center justify-between mt-4 px-2">
+  <div class="text-sm text-gray-400">
+    Page <span class="font-semibold text-white">{{ currentPage }}</span>
+    sur <span class="font-semibold text-white">{{ lastPage }}</span>
+  </div>
+
+  <div class="flex items-center space-x-2">
+    <!-- Bouton page précédente -->
+    <button
+      (click)="loadModes(currentPage - 1)"
+      [disabled]="currentPage === 1"
+      class="px-3 py-1 rounded-lg bg-white/10 text-gray-300 hover:bg-white/20 disabled:opacity-30 transition">
+      ⬅
+    </button>
+
+    <!-- Boutons numéros de pages -->
+    <button
+      *ngFor="let page of [].constructor(lastPage); let i = index"
+      (click)="loadModes(i + 1)"
+      [ngClass]="{
+        'bg-indigo-500 text-white': currentPage === i + 1,
+        'bg-white/10 text-gray-300 hover:bg-white/20': currentPage !== i + 1
+      }"
+      class="px-3 py-1 rounded-lg transition">
+      {{ i + 1 }}
+    </button>
+
+    <!-- Bouton page suivante -->
+    <button
+      (click)="loadModes(currentPage + 1)"
+      [disabled]="currentPage === lastPage"
+      class="px-3 py-1 rounded-lg bg-white/10 text-gray-300 hover:bg-white/20 disabled:opacity-30 transition">
+      ➡
+    </button>
+  </div>
+</div>
+
+
+  <!-- MODAL AJOUT -->
+  <div *ngIf="showAddModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+    <div class="bg-[#020617] border border-white/10 shadow-2xl rounded-2xl w-full max-w-md md:max-w-lg p-6 space-y-5 animate-fadeIn">
+
+      <div class="flex justify-between items-center border-b border-white/10 pb-3">
+        <h3 class="text-xl font-bold text-indigo-400">Nouveau mode de paiement</h3>
+        <button (click)="closeAddModal()" class="text-gray-400 hover:text-white transition">✖</button>
+      </div>
+
+      <form (ngSubmit)="submitAdd()" class="space-y-5">
+
+        <div class="space-y-1">
+          <label class="text-sm text-gray-400">Libellé</label>
+          <input type="text" [(ngModel)]="formAdd.libelle" name="libelle" required 
+                 class="w-full bg-black/40 px-3 py-2 rounded outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+
+        <div class="space-y-1">
+          <label class="text-sm text-gray-400">Type</label>
+          <select [(ngModel)]="formAdd.type" name="type" required 
+                  class="w-full bg-black/40 px-3 py-2 rounded outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="espece">Espèce</option>
+            <option value="cheque">Chèque</option>
+            <option value="virement">Virement</option>
+            <option value="autre">Autre</option>
+          </select>
+        </div>
+
+        <div class="flex flex-col sm:flex-row justify-end gap-3 pt-4 border-t border-white/10">
+          <button type="button" (click)="closeAddModal()" 
+                  class="px-4 py-2 bg-white/10 hover:bg-white/20 rounded-lg w-full sm:w-auto">Annuler</button>
+          <button type="submit" [disabled]="loading" 
+                  class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 rounded-lg transition flex items-center gap-2 w-full sm:w-auto">
+            <span *ngIf="loading" class="animate-spin">⏳</span>
+            {{ loading ? 'Envoi...' : 'Ajouter' }}
+          </button>
+        </div>
+
+      </form>
+
+    </div>
+  </div>
+
+  <!-- MODAL MODIFIER -->
+  <div *ngIf="showModifierModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+    <div class="bg-[#020617] border border-white/10 shadow-2xl rounded-2xl w-full max-w-md md:max-w-lg p-6 space-y-5 animate-fadeIn">
+
+      <div class="flex justify-between items-center border-b border-white/10 pb-3">
+        <h3 class="text-xl font-bold text-indigo-400">Modifier mode</h3>
+        <button (click)="closeModifier()" class="text-gray-400 hover:text-white transition">✖</button>
+      </div>
+
+      <form (ngSubmit)="saveModification()" class="space-y-5">
+        <div class="space-y-1">
+          <label class="text-sm text-gray-400">Libellé</label>
+          <input type="text" [(ngModel)]="editData.libelle" name="libelle" required 
+                 class="w-full bg-black/40 px-3 py-2 rounded outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+
+        <div class="space-y-1">
+          <label class="text-sm text-gray-400">Type</label>
+          <select [(ngModel)]="editData.type" name="type" required 
+                  class="w-full bg-black/40 px-3 py-2 rounded outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="espece">Espèce</option>
+            <option value="cheque">Chèque</option>
+            <option value="virement">Virement</option>
+            <option value="autre">Autre</option>
+          </select>
+        </div>
+
+        <div class="flex flex-col sm:flex-row justify-end gap-3 pt-4 border-t border-white/10">
+          <button type="button" (click)="closeModifier()" 
+                  class="px-4 py-2 bg-white/10 hover:bg-white/20 rounded-lg w-full sm:w-auto">Annuler</button>
+          <button type="submit" [disabled]="loading" 
+                  class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 rounded-lg transition flex items-center gap-2 w-full sm:w-auto">
+            <span *ngIf="loading" class="animate-spin">⏳</span>
+            Enregistrer
+          </button>
+        </div>
+      </form>
+
+    </div>
+  </div>
+
+  <!-- MODAL SUPPRIMER -->
+  <div *ngIf="showConfirmModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+    <div class="bg-[#020617] border border-white/10 shadow-2xl rounded-2xl w-full max-w-sm md:max-w-md p-6 space-y-5 animate-fadeIn">
+
+      <div class="flex justify-between items-center border-b border-white/10 pb-3">
+        <h3 class="text-xl font-bold text-red-400">⚠️ Supprimer</h3>
+        <button (click)="closeConfirmModal()" class="text-gray-400 hover:text-white transition">✖</button>
+      </div>
+
+      <p>Confirmer la suppression du mode <strong>{{ selectedMode?.libelle }}</strong> ?</p>
+
+      <div class="flex flex-col sm:flex-row justify-end gap-3 pt-4 border-t border-white/10">
+        <button (click)="closeConfirmModal()" 
+                class="px-4 py-2 bg-white/10 hover:bg-white/20 rounded-lg w-full sm:w-auto">Annuler</button>
+        <button (click)="confirmDelete()" 
+                class="px-4 py-2 bg-red-600 text-white rounded w-full sm:w-auto">Supprimer</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div *ngIf="showToast" class="fixed top-0 left-0 w-full z-50 px-6 py-4 text-white text-center font-medium shadow-lg transition-all duration-300"
+       [ngClass]="{'bg-green-600/50': toastType==='success','bg-red-600/50': toastType==='error','bg-blue-600/50': toastType==='info'}">
+    {{ toastMessage }}
+  </div>
+
+</div>
