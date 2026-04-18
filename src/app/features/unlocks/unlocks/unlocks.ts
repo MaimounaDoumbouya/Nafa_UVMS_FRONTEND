@@ -47,10 +47,7 @@ export class DeblocageGlobalComponent implements OnInit {
   // ====================
   // MODALES
   // ====================
-  showAddModal = false;
   showVoirModal = false;
-  showModifierModal = false;
-  showValiderModal = false;
   showToast = false;
 
   selectedDeblocage: Deblocage | null = null;
@@ -121,46 +118,15 @@ export class DeblocageGlobalComponent implements OnInit {
         d.montant_total.toString().includes(search);
 
       const matchDate = this.filterDate
-        ? d.date_deblocage === this.filterDate
+        ? d.date_deblocage?.substring(0, 10) === this.filterDate
         : true;
+
 
       const matchStatut = this.filterStatut
         ? (this.filterStatut === 'valide' ? d.valide : !d.valide)
         : true;
 
       return matchSearch && matchDate && matchStatut;
-    });
-  }
-
-  // ======================
-  // AJOUT
-  // ======================
-  openAddModal() {
-    this.showAddModal = true;
-  }
-
-  closeAddModal() {
-    this.showAddModal = false;
-    this.formAdd = { date_deblocage: '', montant_total: 0, commentaire: '' };
-  }
-
-  submitAdd() {
-    this.loading = true;
-
-    this.deblocageService.create(this.formAdd).subscribe({
-
-      next: () => {
-        this.loading = false;
-        this.showNotification('Déblocage ajouté', 'success');
-        this.closeAddModal();
-        this.loadDeblocages();
-      },
-
-      error: (err) => {
-        this.loading = false;
-        this.handleError(err, 'Erreur ajout');
-      }
-
     });
   }
 
@@ -193,75 +159,6 @@ export class DeblocageGlobalComponent implements OnInit {
     this.detail = [];
   }
 
-  // ======================
-  // MODIFIER
-  // ======================
-  openModifier(d: Deblocage) {
-    this.selectedDeblocage = d;
-
-    this.editData = {
-      montant_total: d.montant_total,
-      commentaire: d.commentaire || ''
-    };
-
-    this.showModifierModal = true;
-  }
-
-  closeModifier() {
-    this.showModifierModal = false;
-    this.selectedDeblocage = null;
-  }
-
-  saveModification() {
-    if (!this.selectedDeblocage) return;
-
-    this.deblocageService.update(this.selectedDeblocage.id, this.editData)
-      .subscribe({
-
-        next: () => {
-          this.showNotification('Modification réussie', 'success');
-          this.closeModifier();
-          this.loadDeblocages();
-        },
-
-        error: (err) => {
-          this.handleError(err, 'Erreur modification');
-        }
-
-      });
-  }
-
-  // ======================
-  // VALIDER
-  // ======================
-  openValider(d: Deblocage) {
-    this.selectedDeblocage = d;
-    this.showValiderModal = true;
-  }
-
-  closeValider() {
-    this.showValiderModal = false;
-    this.selectedDeblocage = null;
-  }
-
-  confirmValider() {
-    if (!this.selectedDeblocage) return;
-
-    this.deblocageService.valider(this.selectedDeblocage.id)
-      .subscribe({
-
-        next: () => {
-          this.showNotification('Déblocage validé', 'success');
-          this.closeValider();
-          this.loadDeblocages();
-        },
-
-        error: (err) => {
-          this.handleError(err, 'Erreur validation');
-        }
-
-      });
-  }
 
   // ======================
   // ERREURS

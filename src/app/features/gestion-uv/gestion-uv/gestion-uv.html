@@ -2,19 +2,22 @@
 
   <a
     routerLink="commandes"
-    routerLinkActive="bg-white/20"
-    class="block bg-white/10 p-4 sm:p-6 rounded-xl text-center hover:bg-white/20 transition text-sm sm:text-base">
+    routerLinkActive="bg-indigo-500 text-white shadow-lg"
+    [routerLinkActiveOptions]="{ exact: true }"
+    class="block bg-indigo-800 p-4 sm:p-6 rounded-xl text-center hover:bg-indigo-600 transition text-sm sm:text-base">
     Commandes
   </a>
 
   <a
     routerLink="receptions"
-    routerLinkActive="bg-white/20"
-    class="block bg-white/10 p-4 sm:p-6 rounded-xl text-center hover:bg-white/20 transition text-sm sm:text-base">
+    routerLinkActive="bg-indigo-500 text-white shadow-lg"
+    [routerLinkActiveOptions]="{ exact: true }"
+    class="block bg-indigo-800 p-4 sm:p-6 rounded-xl text-center hover:bg-indigo-600 transition text-sm sm:text-base">
     Réceptions
   </a>
 
 </div>
+
 
 <!-- Ici s'affichent Commandes / Réceptions -->
 <router-outlet></router-outlet>

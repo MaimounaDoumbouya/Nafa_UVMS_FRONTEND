@@ -13,7 +13,6 @@ import { ParametresComponent } from './features/parametres/parametres';
 import { BanqueComponent } from './features/banque/banque';
 import { ModePaiementComponent } from './features/mode-paiement/mode-paiement';
 import { DeblocageComponent } from './features/deblocage/deblocage/deblocage';
-import { UnlockDetailComponent } from './features/unlock-detail/unlock-detail/unlock-detail';
 import { ProfilComponent } from './features/profil/profil';
 
 import { MainLayoutComponent } from './layout/main-layout/main-layout';
@@ -58,8 +57,6 @@ export const routes: Routes = [
         children: [
 
           { path: 'global', component: DeblocageGlobalComponent },
-
-          { path: 'details', component: UnlockDetailComponent },
 
           { path: '', redirectTo: 'global', pathMatch: 'full' }
 

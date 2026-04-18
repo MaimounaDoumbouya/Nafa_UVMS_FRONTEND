@@ -49,21 +49,21 @@ export class CommandeUVService {
     return this.http.get<CommandeUV>(`${this.apiUrl}/${id}`);
   }
 
-  // Nouvelles méthodes pour remplir les listes déroulantes
-  getAllDeblocages(): Observable<Deblocage[]> {
-    return this.http.get<Deblocage[]>(this.deblocageUrl);
+// Listes deroulantes
+
+  getAllPartenaireWithoutPagination(): Observable<Partenaire[]> {
+    return this.http.get<Partenaire[]>(`${this.partenaireUrl}/liste`);
   }
 
-  getAllPartenaires(): Observable<Partenaire[]> {
-    return this.http.get<Partenaire[]>(this.partenaireUrl);
+  getAllModesPaiementWithoutPagination(): Observable<ModePaiement[]> {
+    return this.http.get<ModePaiement[]>(`${this.modePaiementUrl}/liste`);
   }
 
-  getAllModesPaiement(): Observable<ModePaiement[]> {
-    return this.http.get<ModePaiement[]>(this.modePaiementUrl);
-  }
+    
+  getAllWithoutPagination() {
+  return this.http.get<Banque[]>(`${this.banqueUrl}/all`);
+}
 
-  getAllBanques(): Observable<Banque[]> {
-    return this.http.get<Banque[]>(this.banqueUrl);
-  }
+
 
 }

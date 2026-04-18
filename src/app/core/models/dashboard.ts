@@ -7,7 +7,6 @@ export interface DashboardResponse {
   dernieres_commandes: CommandeUv[];
   dernieres_receptions: ReceptionUv[];
   dettes: DashboardDette[];
-  dernier_deblocage_ouvert: DernierDeblocageOuvert;
 }
 
 //Commandes
@@ -35,23 +34,12 @@ export interface DashboardPartenaires {
   total: number;
 }/* ===== Listes ===== */
 
-//Deblocages
+//deblocage
 export interface DashboardDeblocage {
-  debloque: number;
-  utilise: number;
-  reste: number;
-  historique_7j: DeblocageHistorique[];
-}
-
-export interface DernierDeblocageOuvert {
-  reste: number;
+  montant_jour: number;
 }
 
 
-export interface DeblocageHistorique {
-  date: string;   /* ===== Listes ===== */
-  total: number;
-}
 
 //Liste commande
 export interface CommandeUv {

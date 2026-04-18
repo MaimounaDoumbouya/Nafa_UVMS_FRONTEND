@@ -48,6 +48,7 @@ export class BanqueComponent implements OnInit {
     })
 
     this.loadBanques();
+  
   }
 
     loadBanques(page: number = 1) {
@@ -66,6 +67,7 @@ export class BanqueComponent implements OnInit {
       }
     });
   }
+
   // Filtres
   filterList() {
     this.filteredBanques = this.banques.filter(b =>

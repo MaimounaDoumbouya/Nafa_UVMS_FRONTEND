@@ -4,6 +4,9 @@ import { FormsModule } from '@angular/forms';
 import { CommandeUV } from '../../../core/models/commande';
 import { CommandeUVService } from '../../../core/services/commande';
 import { PermissionService } from '../../../core/services/permission';
+import { Banque } from '../../../core/models/banque';
+import { Partenaire } from '../../../core/models/dashboard';
+import { ModePaiement } from '../../../core/models/mode-paiement';
 
 @Component({
   selector: 'app-commande-uv',
@@ -13,10 +16,12 @@ import { PermissionService } from '../../../core/services/permission';
 })
 export class CommandeUvComponent implements OnInit {
 
+  today = new Date().toISOString().split('T')[0];
+
   permissions: any ;
 
   currentPage = 1;
-  lastPage = 1;
+  lastPage = 1; AllBanques: any[] = [];
 
 
   commandes: CommandeUV[] = [];
@@ -35,12 +40,12 @@ export class CommandeUvComponent implements OnInit {
   showVoirModal = false;
 
   formAdd: any = {
-    deblocage_id: null,
     partenaire_id: null,
     mode_paiement_id: null,
     banque_id: null,
     montant_commande: null,
-    uv_commandee: null
+    uv_commandee: null,
+    date_commande: null
   };
 
 
@@ -49,10 +54,9 @@ export class CommandeUvComponent implements OnInit {
   selectedCommande: any = null;
 
   // Données externes
-  deblocages: any[] = [];
-  partenaires: any[] = [];
-  modesPaiement: any[] = [];
-  banques: any[] = [];
+  allPartenaires: Partenaire[] = [];
+  allModesPaiement: ModePaiement[] = [];
+  allBanques: Banque[] = [];
 
 
   // Toast
@@ -76,10 +80,9 @@ export class CommandeUvComponent implements OnInit {
     });
 
     this.loadCommandes();
-    this.loadDeblocages();
-    this.loadPartenaires();
-    this.loadModesPaiement();
-    this.loadBanques();
+    this.loadAllPartenaires();
+    this.loadAllModesPaiement();
+    this.loadAllBanques();
   }
 
   // =================== CHARGEMENT ===================
@@ -106,35 +109,41 @@ export class CommandeUvComponent implements OnInit {
     });
   }
 
-  loadDeblocages(): void {
-      this.service.getAllDeblocages().subscribe({
-        next: (res: any) => {
-            this.deblocages = res.data.filter((d: any) => d.statut !== 'ferme');
-        },
-        error: () => this.showToastMessage('Erreur lors du chargement des déblocages', 'error')
-      });
+
+ loadAllPartenaires() {
+    this.service.getAllPartenaireWithoutPagination().subscribe({
+      next: (res: any) => {
+        this.allPartenaires = res;
+      },
+      error: (err) => {
+        this.showToastMessage('Erreur chargement partenaire (select)', 'error');
+      }
+    });
   }
 
-loadPartenaires(): void {
-    this.service.getAllPartenaires().subscribe({
-      next: (res: any) => this.partenaires = res.data,
-      error: () => this.showToastMessage('Erreur lors du chargement des partenaires', 'error')
+loadAllModesPaiement() {
+    this.service.getAllModesPaiementWithoutPagination().subscribe({
+      next: (res: any) => {
+        this.allModesPaiement = res;
+      },
+      error: (err) => {
+        this.showToastMessage('Erreur chargement mode de paiement (select)', 'error');
+      }
     });
-}
+  }
 
-loadModesPaiement(): void {
-  this.service.getAllModesPaiement().subscribe({
-    next: (res:any) => this.modesPaiement = res.data,
-    error: () => this.showToastMessage('Erreur lors du chargement des modes de paiement', 'error')
-  });
-}
 
-loadBanques(): void {
-  this.service.getAllBanques().subscribe({
-    next: (res: any) => this.banques = res.data,
-    error: () => this.showToastMessage('Erreur lors du chargement des banques', 'error')
-  });
-}
+    loadAllBanques() {
+    this.service.getAllWithoutPagination().subscribe({
+      next: (res: any) => {
+        this.allBanques = res;
+      },
+      error: (err) => {
+        this.showToastMessage('Erreur chargement banques (select)', 'error');
+      }
+    });
+  }
+
 
 
   // =================== FILTRAGE ===================
@@ -162,26 +171,29 @@ loadBanques(): void {
 
   statutColor(statut: string) {
     switch (statut) {
-      case 'commandee': return 'bg-yellow-500/20 text-yellow-400';
-      case 'recue_partiellement': return 'bg-blue-500/20 text-blue-400';
-      case 'recue_totalement': return 'bg-green-500/20 text-green-400';
-      case 'en_retard': return 'bg-red-500/20 text-red-400';
+      case 'commandee': return 'bg-yellow-500/20 text-yellow-700';
+      case 'recue_partiellement': return 'bg-blue-500/20 text-blue-700';
+      case 'recue_totalement': return 'bg-green-500/20 text-green-700';
+      case 'en_retard': return 'bg-red-500/20 text-red-700';
       default: return 'bg-gray-500/20 text-gray-400';
     }
   }
 
   // =================== CREATION ===================
- openAddModal() {
-  this.formAdd = {
-    deblocage_id: null,
-    partenaire_id: null,
-    mode_paiement_id: null,
-    banque_id: null,
-    montant_commande: null,
-    uv_commandee: null
-  };
-  this.showAddModal = true;
-}
+  openAddModal() {
+    this.formAdd = {
+      partenaire_id: null,
+      mode_paiement_id: null,
+      banque_id: null,
+      montant_commande: null,
+      uv_commandee: null,
+      date_commande: null
+    };
+
+    this.formAdd.date_commande = new Date().toISOString().split('T')[0];
+    this.showAddModal = true;
+  }
+
 
 
   closeAddModal() { this.showAddModal = false; }

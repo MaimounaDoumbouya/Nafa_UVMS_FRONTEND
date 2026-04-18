@@ -1,36 +1,48 @@
-<div class="space-y-6 px-4 sm:px-6">
+<div class="space-y-6 px-4 sm:px-6 bg-white text-gray-800">
 
   <!-- Header -->
   <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
     <div>
-      <h2 class="text-2xl font-bold">Partenaires</h2>
-      <p class="text-sm text-gray-300">Gestion des partenaires fournisseurs UV</p>
+      <h2 class="text-2xl font-bold text-indigo-700">Partenaires</h2>
+      <p class="text-sm text-gray-500">Gestion des partenaires fournisseurs UV</p>
     </div>
-    <button *ngIf="permissions?.partenaire?.create" (click)="openAddModal()" class="px-4 py-2 bg-indigo-600 rounded hover:bg-indigo-700 transition mt-2 sm:mt-0">
+
+    <button *ngIf="permissions?.partenaire?.create"
+            (click)="openAddModal()"
+            class="px-4 py-2 bg-indigo-600 text-white rounded hover:bg-indigo-700 transition">
       ➕ Nouveau partenaire
     </button>
   </div>
 
   <!-- Filtres -->
-  <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 bg-white/10 p-4 rounded-xl">
-    <input type="text" [(ngModel)]="search" placeholder="🔍 Nom partenaire"
-      class="bg-black/30 px-3 py-2 rounded outline-none focus:ring-2 focus:ring-indigo-500 w-full">
+  <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 bg-white border p-4 rounded-xl shadow-sm">
+
+    <input type="text"
+           [(ngModel)]="search"
+           placeholder="🔍 Nom partenaire"
+           class="bg-gray-100 px-3 py-2 rounded outline-none focus:ring-2 focus:ring-indigo-500 w-full">
+
     <select [(ngModel)]="statut"
-      class="bg-black/30 px-3 py-2 rounded outline-none focus:ring-2 focus:ring-indigo-500 w-full">
+            class="bg-gray-100 px-3 py-2 rounded outline-none focus:ring-2 focus:ring-indigo-500 w-full">
       <option value="">Statut</option>
       <option value="actif">Actif</option>
       <option value="inactif">Inactif</option>
     </select>
-    <input type="number" [(ngModel)]="minPlafond" placeholder="Plafond min"
-      class="bg-black/30 px-3 py-2 rounded outline-none focus:ring-2 focus:ring-indigo-500 w-full">
+
+    <input type="number"
+           [(ngModel)]="minPlafond"
+           placeholder="Plafond min"
+           class="bg-gray-100 px-3 py-2 rounded outline-none focus:ring-2 focus:ring-indigo-500 w-full">
   </div>
 
   <!-- Tableau -->
-  <div class="overflow-x-auto bg-white/10 rounded-xl shadow">
+  <div class="overflow-x-auto bg-white border rounded-xl shadow">
+
     <table class="w-full text-sm min-w-[600px]">
-      <thead class="bg-black/40 text-gray-300">
+
+      <thead class="bg-indigo-50 text-indigo-700">
         <tr>
-          <th class="p-3 text-left">ID</th>
+          <th class="p-3 text-left">N°</th>
           <th class="p-3 text-left">Nom</th>
           <th class="p-3 text-left">Plafond journalier</th>
           <th class="p-3 text-left">Délai livraison</th>
@@ -38,228 +50,414 @@
           <th class="p-3 text-center">Actions</th>
         </tr>
       </thead>
+
       <tbody>
-        <tr *ngFor="let p of filteredPartenaires" class="border-t border-white/10 hover:bg-white/5">
-          <td class="p-3">{{ p.id }}</td>
-          <td class="p-3">{{ p.nom }}</td>
-          <td class="p-3 font-semibold text-green-400">{{ p.plafond_journalier | number }}</td>
-          <td class="p-3">{{ p.delai_livraison_jours }} jours</td>
-          <td class="p-3">
-            <span *ngIf="p.actif" class="text-green-400 font-semibold">Actif</span>
-            <span *ngIf="!p.actif" class="text-red-400 font-semibold">Inactif</span>
+
+        <tr *ngFor="let p of filteredPartenaires; let i = index"
+            class="border-t border-gray-200 hover:bg-indigo-50 transition">
+
+          <td class="p-3">{{ i + 1}}</td>
+
+          <td class="p-3 font-medium">{{ p.nom }}</td>
+
+          <td class="p-3 font-semibold text-green-600">
+            {{ p.plafond_journalier | number }}
           </td>
+
+          <td class="p-3">
+            {{ p.delai_livraison_jours }} jours
+          </td>
+
+          <td class="p-3">
+            <span *ngIf="p.actif" class="text-green-600 font-semibold">Actif</span>
+            <span *ngIf="!p.actif" class="text-red-500 font-semibold">Inactif</span>
+          </td>
+
           <td class="p-3 text-center space-x-2">
-            <button *ngIf="permissions?.partenaire?.view" (click)="openVoir(p)" class="text-blue-400 hover:underline">Voir</button>
-            <button *ngIf="permissions?.partenaire?.update" (click)="openModifier(p)" class="text-yellow-400 hover:underline">Modifier</button>
-            <button *ngIf="permissions?.partenaire?.toggle" (click)="openConfirmModal(p)"
-              [ngClass]="p.actif ? 'text-red-400' : 'text-green-400'"
-              class="hover:underline">
+
+            <button *ngIf="permissions?.partenaire?.view"
+                    (click)="openVoir(p)"
+                    class="text-indigo-600 hover:underline">
+              Voir
+            </button>
+
+            <button *ngIf="permissions?.partenaire?.update"
+                    (click)="openModifier(p)"
+                    class="text-yellow-500 hover:underline">
+              Modifier
+            </button>
+
+            <button *ngIf="permissions?.partenaire?.toggle"
+                    (click)="openConfirmModal(p)"
+                    [ngClass]="p.actif ? 'text-red-500' : 'text-green-600'"
+                    class="hover:underline">
               {{ p.actif ? 'Désactiver' : 'Activer' }}
             </button>
+
+          </td>
+
+        </tr>
+
+        <!-- Vide -->
+        <tr *ngIf="filteredPartenaires.length === 0">
+          <td colspan="6" class="text-center p-4 text-gray-400">
+            Aucun partenaire trouvé
           </td>
         </tr>
+
       </tbody>
+
     </table>
   </div>
 
   <!-- Pagination -->
-<div class="flex items-center justify-between mt-4 px-2">
-  <div class="text-sm text-gray-400">
-    Page <span class="font-semibold text-white">{{ currentPage }}</span>
-    sur <span class="font-semibold text-white">{{ lastPage }}</span>
+  <div class="flex items-center justify-between mt-4 px-2">
+
+    <div class="text-sm text-gray-500">
+      Page <span class="font-semibold text-indigo-600">{{ currentPage }}</span>
+      sur <span class="font-semibold text-indigo-600">{{ lastPage }}</span>
+    </div>
+
+    <div class="flex items-center space-x-2">
+
+      <button (click)="loadPartenaires(currentPage - 1)"
+              [disabled]="currentPage === 1"
+              class="px-3 py-1 rounded-lg bg-gray-100 text-gray-600 hover:bg-gray-200 disabled:opacity-30 transition">
+        ⬅
+      </button>
+
+      <button *ngFor="let page of [].constructor(lastPage); let i = index"
+              (click)="loadPartenaires(i + 1)"
+              [ngClass]="{
+                'bg-indigo-600 text-white': currentPage === i + 1,
+                'bg-gray-100 text-gray-600 hover:bg-gray-200': currentPage !== i + 1
+              }"
+              class="px-3 py-1 rounded-lg transition">
+        {{ i + 1 }}
+      </button>
+
+      <button (click)="loadPartenaires(currentPage + 1)"
+              [disabled]="currentPage === lastPage"
+              class="px-3 py-1 rounded-lg bg-gray-100 text-gray-600 hover:bg-gray-200 disabled:opacity-30 transition">
+        ➡
+      </button>
+
+    </div>
   </div>
 
-  <div class="flex items-center space-x-2">
-    <button
-      (click)="loadPartenaires(currentPage - 1)"
-      [disabled]="currentPage === 1"
-      class="px-3 py-1 rounded-lg bg-white/10 text-gray-300 hover:bg-white/20 disabled:opacity-30 transition">
-      ⬅
-    </button>
 
-    <button
-      *ngFor="let page of [].constructor(lastPage); let i = index"
-      (click)="loadPartenaires(i + 1)"
-      [ngClass]="{
-        'bg-indigo-500 text-white': currentPage === i + 1,
-        'bg-white/10 text-gray-300 hover:bg-white/20': currentPage !== i + 1
-      }"
-      class="px-3 py-1 rounded-lg transition">
-      {{ i + 1 }}
-    </button>
 
-    <button
-      (click)="loadPartenaires(currentPage + 1)"
-      [disabled]="currentPage === lastPage"
-      class="px-3 py-1 rounded-lg bg-white/10 text-gray-300 hover:bg-white/20 disabled:opacity-30 transition">
-      ➡
-    </button>
+
+<!-- MODAL AJOUT -->
+<div *ngIf="showAddModal"
+     class="fixed inset-0 bg-black/40 flex items-center justify-center z-50 px-4">
+
+  <div class="bg-white border rounded-2xl w-full max-w-md p-6 space-y-5 shadow-lg">
+
+    <!-- Header -->
+    <div class="flex justify-between items-center border-b pb-3">
+      <h3 class="text-xl font-bold text-indigo-700">➕ Nouveau Partenaire</h3>
+      <button (click)="closeAddModal()"
+              class="text-gray-400 hover:text-red-500 transition">
+        ✖
+      </button>
+    </div>
+
+    <!-- Formulaire -->
+    <form (ngSubmit)="submitAdd()" class="space-y-5">
+
+      <div class="space-y-1">
+        <label class="text-sm text-gray-600">Nom du partenaire</label>
+        <input type="text"
+               [(ngModel)]="formAdd.nom"
+               name="nom"
+               required
+               class="w-full bg-gray-100 px-3 py-2 rounded outline-none focus:ring-2 focus:ring-indigo-500">
+      </div>
+
+      <div class="space-y-1">
+        <label class="text-sm text-gray-600">Plafond journalier (GNF)</label>
+        <input type="number"
+               [(ngModel)]="formAdd.plafond_journalier"
+               name="plafond"
+               placeholder="Ex: 5000000"
+               required
+               class="w-full bg-gray-100 px-3 py-2 rounded outline-none focus:ring-2 focus:ring-indigo-500">
+      </div>
+
+      <div class="space-y-1">
+        <label class="text-sm text-gray-600">Délai livraison (jours)</label>
+        <input type="number"
+               [(ngModel)]="formAdd.delai_livraison_jours"
+               name="delai"
+               placeholder="Ex: 2"
+               required
+               class="w-full bg-gray-100 px-3 py-2 rounded outline-none focus:ring-2 focus:ring-indigo-500">
+      </div>
+
+      <!-- Actions -->
+      <div class="flex justify-end gap-3 pt-4 border-t">
+
+        <button type="button"
+                (click)="closeAddModal()"
+                class="px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg transition text-gray-700">
+          Annuler
+        </button>
+
+        <button type="submit"
+                [disabled]="loading"
+                class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition flex items-center gap-2">
+
+          <span *ngIf="loading" class="animate-spin">⏳</span>
+          {{ loading ? 'Envoi...' : 'Ajouter' }}
+
+        </button>
+
+      </div>
+
+    </form>
+
   </div>
 </div>
 
 
-  <!-- MODAL AJOUT -->
-  <div *ngIf="showAddModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 px-4">
-    <div class="bg-[#020617] border border-white/10 shadow-2xl rounded-2xl w-full max-w-md p-6 space-y-5 animate-fadeIn">
-
-      <!-- Header -->
-      <div class="flex justify-between items-center border-b border-white/10 pb-3">
-        <h3 class="text-xl font-bold text-indigo-400">➕ Nouveau Partenaire</h3>
-        <button (click)="closeAddModal()" class="text-gray-400 hover:text-white transition">✖</button>
-      </div>
-
-      <!-- Formulaire -->
-      <form (ngSubmit)="submitAdd()" class="space-y-5">
-
-        <div class="space-y-1">
-          <label class="text-sm text-gray-400">Nom du partenaire</label>
-          <input type="text" [(ngModel)]="formAdd.nom" name="nom" required
-            class="w-full bg-black/40 px-3 py-2 rounded outline-none focus:ring-2 focus:ring-indigo-500">
-        </div>
-
-        <div class="space-y-1">
-          <label class="text-sm text-gray-400">Plafond journalier (GNF)</label>
-          <input type="number" [(ngModel)]="formAdd.plafond_journalier" name="plafond" placeholder="Ex: 5000000" required
-            class="w-full bg-black/40 px-3 py-2 rounded outline-none focus:ring-2 focus:ring-indigo-500">
-        </div>
-
-        <div class="space-y-1">
-          <label class="text-sm text-gray-400">Délai livraison (jours)</label>
-          <input type="number" [(ngModel)]="formAdd.delai_livraison_jours" name="delai" placeholder="Ex: 2" required
-            class="w-full bg-black/40 px-3 py-2 rounded outline-none focus:ring-2 focus:ring-indigo-500">
-        </div>
-
-        <div class="flex flex-col sm:flex-row justify-end gap-3 pt-4 border-t border-white/10">
-          <button type="button" (click)="closeAddModal()" class="px-4 py-2 bg-white/10 hover:bg-white/20 rounded-lg transition">
-            Annuler
-          </button>
-          <button type="submit" [disabled]="loading" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 rounded-lg transition flex items-center gap-2">
-            <span *ngIf="loading" class="animate-spin">⏳</span>
-            {{ loading ? 'Envoi...' : 'Ajouter' }}
-          </button>
-        </div>
-
-      </form>
-
-    </div>
-  </div>
-
   <!-- MODAL VOIR -->
-  <div *ngIf="showVoirModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 px-4">
-    <div class="bg-[#0B0F1A] w-full max-w-5xl p-6 rounded-2xl shadow-2xl border border-white/10 overflow-y-auto max-h-[90vh]">
+<div *ngIf="showVoirModal"
+     class="fixed inset-0 bg-black/40 flex items-center justify-center z-50 px-4">
 
-      <!-- Header -->
-      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 border-b border-white/20 pb-3 gap-2">
-        <h2 class="text-2xl font-bold text-blue-400 flex items-center gap-2">
-          Détails du partenaire
-        </h2>
-        <button (click)="closeVoir()" class="text-red-400 text-2xl hover:text-red-600 transition">✖</button>
+  <div class="bg-white w-full max-w-5xl p-6 rounded-2xl shadow-lg border overflow-y-auto max-h-[90vh]">
+
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 border-b pb-3 gap-2">
+      <h2 class="text-2xl font-bold text-indigo-700">
+        Détails du partenaire
+      </h2>
+
+      <button (click)="closeVoir()"
+              class="text-gray-400 text-2xl hover:text-red-500 transition">
+        ✖
+      </button>
+    </div>
+
+    <!-- Infos -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+
+      <!-- Carte partenaire -->
+      <div class="bg-gray-50 p-4 rounded-xl border shadow-sm">
+        <h3 class="text-lg font-semibold text-indigo-600 mb-2">Partenaire</h3>
+
+        <p><b>Nom :</b> {{ selectedPartenaire?.nom }}</p>
+
+        <p>
+          <b>Statut :</b>
+          <span
+            class="inline-block px-2 py-1 text-sm rounded-full font-medium"
+            [ngClass]="selectedPartenaire?.actif
+              ? 'bg-green-100 text-green-600'
+              : 'bg-red-100 text-red-500'">
+            {{ selectedPartenaire?.actif ? 'Actif' : 'Inactif' }}
+          </span>
+        </p>
+
+        <p><b>Plafond :</b> {{ selectedPartenaire?.plafond_journalier | number }}</p>
+        <p><b>Délai :</b> {{ selectedPartenaire?.delai_livraison_jours }} jours</p>
       </div>
 
-      <!-- Infos partenaire -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+      <!-- Carte solde -->
+      <div class="bg-gray-50 p-4 rounded-xl border shadow-sm flex flex-col justify-center">
+        <h3 class="text-lg font-semibold text-red-500 mb-2">Solde</h3>
 
-        <div class="bg-[#1B1F33] p-4 rounded-xl shadow-md border border-white/10">
-          <h3 class="text-lg font-semibold text-blue-400 mb-2">Partenaire</h3>
-          <p><b>Nom :</b> {{ selectedPartenaire?.nom }}</p>
-          <p>
-            <b>Statut :</b>
-            <span
-              class="inline-block px-2 py-1 text-sm rounded-full font-medium"
-              [ngClass]="selectedPartenaire?.actif ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400'">
-              {{ selectedPartenaire?.actif ? 'Actif' : 'Inactif' }}
-            </span>
-          </p>
-          <p><b>Plafond :</b> {{ selectedPartenaire?.plafond_journalier | number }}</p>
-          <p><b>Délai :</b> {{ selectedPartenaire?.delai_livraison_jours }} jours</p>
-        </div>
-
-        <div class="bg-[#1B1F33] p-4 rounded-xl shadow-md border border-white/10">
-          <h3 class="text-lg font-semibold text-red-400 mb-2">Solde </h3>
-          <p class="text-3xl font-bold text-red-300">
-            {{ selectedPartenaire?.dette | number }} UV
-          </p>
-        </div>
-
-      </div>
-
-      <!-- Liste des commandes -->
-      <div class="bg-[#1B1F33] p-4 rounded-xl shadow-md border border-white/10 overflow-x-auto">
-        <h3 class="text-lg font-semibold text-blue-400 mb-3">Commandes du partenaire</h3>
-        <table class="w-full text-sm min-w-[600px] border border-white/10 rounded-lg">
-          <thead class="bg-white/10">
-            <tr>
-              <th class="p-2 text-left">Référence</th>
-              <th class="p-2 text-left">Date</th>
-              <th class="p-2 text-left">UV commandée</th>
-              <th class="p-2 text-left">UV reçue</th>
-              <th class="p-2 text-left">Reste</th>
-              <th class="p-2 text-left">Statut</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let cmd of selectedPartenaire?.commandes" class="hover:bg-white/10 transition">
-              <td class="p-2">{{ cmd.reference }}</td>
-              <td class="p-2">{{ cmd.created_at | date:'dd/MM/yyyy' }}</td>
-              <td class="p-2">{{ cmd.uv_commandee | number }}</td>
-              <td class="p-2">{{ cmd.uv_recue | number }}</td>
-              <td class="p-2 text-red-400">{{ cmd.reste_uv | number }}</td>
-              <td class="p-2">
-                <span [ngClass]="statutColor(cmd.statut)" class="px-2 py-1 rounded text-xs">
-                  {{ cmd.statut }}
-                </span>
-              </td>
-            </tr>
-            <tr *ngIf="selectedPartenaire?.commandes?.length === 0">
-              <td colspan="6" class="text-center p-4 text-gray-400">Aucune commande</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <!-- Footer -->
-      <div class="flex justify-end pt-4">
-        <button (click)="closeVoir()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 rounded-lg transition">
-          Fermer
-        </button>
+        <p class="text-3xl font-bold text-red-500">
+          {{ selectedPartenaire?.dette | number }} UV
+        </p>
       </div>
 
     </div>
-  </div>
 
-  <!-- MODAL MODIFIER -->
-  <div *ngIf="showModifierModal" class="fixed inset-0 bg-black/70 flex items-center justify-center z-50 px-4">
-    <div class="bg-gray-900 p-6 rounded-xl w-full max-w-[400px] space-y-4">
-      <h3 class="text-xl font-bold">Modifier Partenaire</h3>
-      <input type="text" [(ngModel)]="editData.nom" class="w-full bg-black/30 px-3 py-2 rounded" placeholder="Nom">
-      <input type="number" [(ngModel)]="editData.plafond_journalier" class="w-full bg-black/30 px-3 py-2 rounded" placeholder="Plafond journalier">
-      <input type="number" [(ngModel)]="editData.delai_livraison_jours" class="w-full bg-black/30 px-3 py-2 rounded" placeholder="Délai livraison (jours)">
-      <div class="flex flex-col sm:flex-row justify-end gap-2">
-        <button (click)="closeModifier()" class="px-4 py-2 bg-gray-600 rounded w-full sm:w-auto">Annuler</button>
-        <button (click)="saveModification()" class="px-4 py-2 bg-indigo-600 rounded w-full sm:w-auto">Enregistrer</button>
-      </div>
+    <!-- Tableau commandes -->
+    <div class="bg-white p-4 rounded-xl border shadow-sm overflow-x-auto">
+
+      <h3 class="text-lg font-semibold text-indigo-600 mb-3">
+        Commandes du partenaire
+      </h3>
+
+      <table class="w-full text-sm min-w-[600px]">
+
+        <thead class="bg-indigo-50 text-indigo-700">
+          <tr>
+            <th class="p-2 text-left">Référence</th>
+            <th class="p-2 text-left">Date</th>
+            <th class="p-2 text-left">UV commandée</th>
+            <th class="p-2 text-left">UV reçue</th>
+            <th class="p-2 text-left">Reste</th>
+            <th class="p-2 text-left">Statut</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr *ngFor="let cmd of selectedPartenaire?.commandes"
+              class="border-t border-gray-200 hover:bg-indigo-50 transition">
+
+            <td class="p-2">{{ cmd.reference }}</td>
+
+            <td class="p-2">
+              {{ cmd.created_at | date:'dd/MM/yyyy' }}
+            </td>
+
+            <td class="p-2">
+              {{ cmd.uv_commandee | number }}
+            </td>
+
+            <td class="p-2">
+              {{ cmd.uv_recue | number }}
+            </td>
+
+            <td class="p-2 text-red-500 font-semibold">
+              {{ cmd.reste_uv | number }}
+            </td>
+
+            <td class="p-2">
+              <span [ngClass]="statutColor(cmd.statut)"
+                    class="px-2 py-1 rounded text-xs">
+                {{ cmd.statut }}
+              </span>
+            </td>
+
+          </tr>
+
+          <!-- Aucun -->
+          <tr *ngIf="selectedPartenaire?.commandes?.length === 0">
+            <td colspan="6" class="text-center p-4 text-gray-400">
+              Aucune commande
+            </td>
+          </tr>
+
+        </tbody>
+
+      </table>
+
     </div>
+
+    <!-- Footer -->
+    <div class="flex justify-end pt-4">
+      <button (click)="closeVoir()"
+              class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition">
+        Fermer
+      </button>
+    </div>
+
   </div>
+</div>
+
+
+<!-- MODAL MODIFIER -->
+<div *ngIf="showModifierModal"
+     class="fixed inset-0 bg-black/40 flex items-center justify-center z-50 px-4">
+
+  <div class="bg-white p-6 rounded-2xl w-full max-w-md space-y-5 shadow-lg border">
+
+    <!-- Header -->
+    <div class="flex justify-between items-center border-b pb-3">
+      <h3 class="text-xl font-bold text-indigo-700">
+        ✏️ Modifier Partenaire
+      </h3>
+
+      <button (click)="closeModifier()"
+              class="text-gray-400 hover:text-red-500 transition">
+        ✖
+      </button>
+    </div>
+
+    <!-- Formulaire -->
+    <div class="space-y-4">
+
+      <input type="text"
+             [(ngModel)]="editData.nom"
+             placeholder="Nom"
+             class="w-full bg-gray-100 px-3 py-2 rounded outline-none focus:ring-2 focus:ring-indigo-500">
+
+      <input type="number"
+             [(ngModel)]="editData.plafond_journalier"
+             placeholder="Plafond journalier"
+             class="w-full bg-gray-100 px-3 py-2 rounded outline-none focus:ring-2 focus:ring-indigo-500">
+
+      <input type="number"
+             [(ngModel)]="editData.delai_livraison_jours"
+             placeholder="Délai livraison (jours)"
+             class="w-full bg-gray-100 px-3 py-2 rounded outline-none focus:ring-2 focus:ring-indigo-500">
+
+    </div>
+
+    <!-- Actions -->
+    <div class="flex justify-end gap-3 pt-4 border-t">
+
+      <button (click)="closeModifier()"
+              class="px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg transition text-gray-700">
+        Annuler
+      </button>
+
+      <button (click)="saveModification()"
+              class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition">
+        Enregistrer
+      </button>
+
+    </div>
+
+  </div>
+</div>
+
 
   <!-- TOAST -->
   <div *ngIf="showToast" class="fixed top-0 left-0 w-full z-50 px-4 py-3 text-white text-center font-medium shadow-lg transition-all duration-300"
-       [ngClass]="{'bg-green-600/50': toastType==='success','bg-red-600/50': toastType==='error','bg-blue-600/50': toastType==='info'}">
+       [ngClass]="{'bg-green-600': toastType==='success','bg-red-600': toastType==='error','bg-blue-600': toastType==='info'}">
     {{ toastMessage }}
   </div>
 
   <!-- MODAL CONFIRMATION ACTIVER / DESACTIVER -->
-  <div *ngIf="showConfirmModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 px-4">
-    <div class="bg-[#020617] border border-white/10 shadow-2xl rounded-2xl w-full max-w-sm p-6 space-y-5 animate-fadeIn">
-      <div class="flex justify-between items-center border-b border-white/10 pb-3">
-        <h3 class="text-xl font-bold text-indigo-400">⚠ Confirmation</h3>
-        <button (click)="closeConfirmModal()" class="text-gray-400 hover:text-white transition">✖</button>
-      </div>
-      <p>Confirmer {{ selectedPartenaire?.actif ? 'la désactivation' : "l'activation" }} de <strong>{{ selectedPartenaire?.nom }}</strong> ?</p>
-      <div class="flex flex-col sm:flex-row justify-end gap-3 pt-4 border-t border-white/10">
-        <button (click)="closeConfirmModal()" class="px-4 py-2 bg-white/10 hover:bg-white/20 rounded-lg w-full sm:w-auto">Annuler</button>
-        <button (click)="confirmToggle()" class="px-4 py-2 bg-green-600 text-white rounded w-full sm:w-auto">Confirmer</button>
-      </div>
+<div *ngIf="showConfirmModal"
+     class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 px-4">
+
+  <div class="bg-white w-full max-w-sm p-6 rounded-xl shadow-lg space-y-5 border">
+
+    <!-- Header -->
+    <div class="flex justify-between items-center border-b pb-3">
+      <h3 class="text-xl font-bold text-indigo-700">⚠ Confirmation</h3>
+      <button (click)="closeConfirmModal()"
+              class="text-gray-400 hover:text-red-500 transition">
+        ✖
+      </button>
     </div>
+
+    <!-- Message -->
+    <p class="text-gray-700">
+      Confirmer
+      <span class="font-semibold text-indigo-600">
+        {{ selectedPartenaire?.actif ? 'la désactivation' : "l'activation" }}
+      </span>
+      de
+      <strong class="text-gray-900">
+        {{ selectedPartenaire?.nom }}
+      </strong> ?
+    </p>
+
+    <!-- Actions -->
+    <div class="flex flex-col sm:flex-row justify-end gap-3 pt-4 border-t">
+
+      <button (click)="closeConfirmModal()"
+              class="px-4 py-2 bg-gray-200 hover:bg-gray-300 rounded-lg transition w-full sm:w-auto">
+        Annuler
+      </button>
+
+      <button (click)="confirmToggle()"
+              class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition w-full sm:w-auto">
+        Confirmer
+      </button>
+
+    </div>
+
   </div>
+</div>
+
 
 </div>
