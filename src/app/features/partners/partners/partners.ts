@@ -18,7 +18,7 @@ export class PartenaireComponent implements OnInit {
 
   currentPage = 1;
   lastPage = 1;
-
+  resume: any = null;
   // =====================
   // DONNEES
   // =====================
@@ -199,20 +199,21 @@ export class PartenaireComponent implements OnInit {
 
   // =====================
   // VOIR
-  // =====================
   openVoir(p: Partenaire) {
 
-  this.partenaireService.get(p.id).subscribe({
-    next: (data) => {
-      this.selectedPartenaire = data;
-      this.showVoirModal = true;
-    },
-    error: () => {
-      this.showNotification('Erreur chargement détails', 'error');
-    }
-  });
+    this.partenaireService.get(p.id).subscribe({
+      next: (data) => {
 
-}
+        this.selectedPartenaire = data;
+        this.showVoirModal = true;
+
+      },
+      error: () => {
+        this.showNotification('Erreur chargement détails', 'error');
+      }
+    });
+
+  }
 
 
   closeVoir() {

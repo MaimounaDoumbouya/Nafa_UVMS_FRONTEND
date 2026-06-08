@@ -6,9 +6,15 @@ export interface ReceptionUv {
   uv_recue: number;
   date_reception: string; 
   type?: 'reception' | 'correction';
+  statut?: string;
   cree_par: string;
   created_at: string;
   updated_at: string;
+
+   partenaire?: {
+    id: number;
+    nom: string;
+  };
 
 
   commande?: {
@@ -16,7 +22,7 @@ export interface ReceptionUv {
     reference: string;
     uv_commandee: number;
     uv_recue: number;
-    reste_uv: number;
+    reste_uv?: number;
     statut: string;
     partenaire?: {
       id: number;

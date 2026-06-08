@@ -1,23 +1,30 @@
-<div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 mb-8">
+<div class="flex justify-center mb-6">
+  <div class="relative flex space-x-6">
 
-  <a
-    routerLink="commandes"
-    routerLinkActive="bg-indigo-500 text-white shadow-lg"
-    [routerLinkActiveOptions]="{ exact: true }"
-    class="block bg-indigo-800 p-4 sm:p-6 rounded-xl text-center hover:bg-indigo-600 transition text-sm sm:text-base">
-    Commandes
-  </a>
+    <a routerLink="commandes"
+       routerLinkActive="active-link"
+       [routerLinkActiveOptions]="{ exact: true }"
+       class="nav-item">
+      Commandes
+    </a>
 
-  <a
-    routerLink="receptions"
-    routerLinkActive="bg-indigo-500 text-white shadow-lg"
-    [routerLinkActiveOptions]="{ exact: true }"
-    class="block bg-indigo-800 p-4 sm:p-6 rounded-xl text-center hover:bg-indigo-600 transition text-sm sm:text-base">
-    Réceptions
-  </a>
+    <a routerLink="receptions"
+       routerLinkActive="active-link"
+       [routerLinkActiveOptions]="{ exact: true }"
+       class="nav-item">
+      Réceptions
+    </a>
 
+      <a routerLink="balances"
+       routerLinkActive="active-link"
+       [routerLinkActiveOptions]="{ exact: true }"
+       class="nav-item">
+      Balance
+    </a>
+
+
+
+  </div>
 </div>
 
-
-<!-- Ici s'affichent Commandes / Réceptions -->
 <router-outlet></router-outlet>

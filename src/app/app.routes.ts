@@ -14,6 +14,7 @@ import { BanqueComponent } from './features/banque/banque';
 import { ModePaiementComponent } from './features/mode-paiement/mode-paiement';
 import { DeblocageComponent } from './features/deblocage/deblocage/deblocage';
 import { ProfilComponent } from './features/profil/profil';
+import { BalanceComponent } from './features/balance/balance/balance';
 
 import { MainLayoutComponent } from './layout/main-layout/main-layout';
 import { authGuard } from './core/auth/auth-guard';
@@ -46,8 +47,10 @@ export const routes: Routes = [
 
           { path: 'receptions', component: ReceptionComponent },
 
-          // Par défaut → page gestion uv
-          { path: '', redirectTo: 'commandes', pathMatch: 'full' }
+          { path: 'balances', component: BalanceComponent },
+
+          // Par défaut page gestion uv
+          { path: '', redirectTo: 'balances', pathMatch: 'full' }
 
         ]
       },

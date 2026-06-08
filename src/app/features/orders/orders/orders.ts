@@ -5,7 +5,7 @@ import { CommandeUV } from '../../../core/models/commande';
 import { CommandeUVService } from '../../../core/services/commande';
 import { PermissionService } from '../../../core/services/permission';
 import { Banque } from '../../../core/models/banque';
-import { Partenaire } from '../../../core/models/dashboard';
+import { Partenaire } from '../../../core/models/partenaire';
 import { ModePaiement } from '../../../core/models/mode-paiement';
 
 @Component({
@@ -93,7 +93,7 @@ export class CommandeUvComponent implements OnInit {
         next: (res) => {
          
 
-          // Assurer que commandes est TOUJOURS un tableau
+          
           this.commandes = Array.isArray(res?.data) ? res.data : [];
 
           // Pagination
@@ -160,23 +160,8 @@ loadAllModesPaiement() {
         ? c?.created_at?.startsWith(this.dateFilter)
         : true;
 
-      const matchesStatut = this.statutFilter
-        ? c?.statut === this.statutFilter
-        : true;
-
-      return matchesSearch && matchesDate && matchesStatut;
+      return matchesSearch && matchesDate ;
     });
-  }
-
-
-  statutColor(statut: string) {
-    switch (statut) {
-      case 'commandee': return 'bg-yellow-500/20 text-yellow-700';
-      case 'recue_partiellement': return 'bg-blue-500/20 text-blue-700';
-      case 'recue_totalement': return 'bg-green-500/20 text-green-700';
-      case 'en_retard': return 'bg-red-500/20 text-red-700';
-      default: return 'bg-gray-500/20 text-gray-400';
-    }
   }
 
   // =================== CREATION ===================
@@ -211,10 +196,10 @@ loadAllModesPaiement() {
 
   // =================== MODIFICATION ===================
   openEdit(cmd: CommandeUV) {
-    if (cmd.uv_recue > 0) {
+    /*if (cmd.uv_recue > 0) {
       this.showToastMessage('Impossible de modifier une commande déjà reçue', 'error');
       return;
-    }
+    }*/
     this.editData = { ...cmd };
     this.showEditModal = true;
   }
@@ -235,31 +220,33 @@ loadAllModesPaiement() {
     });
   }
 
-  // =================== SUPPRESSION ===================
-  confirmDelete(cmd: CommandeUV) {
-    if (cmd.uv_recue > 0) {
-      this.showToastMessage('Impossible de supprimer une commande déjà reçue', 'error');
-      return;
-    }
-    this.deleteTarget = cmd;
-    this.showDeleteModal = true;
+  // =================== ANNULATION ===================
+
+  annulerTarget: CommandeUV | null = null;
+  showAnnulerModal = false;
+
+  confirmAnnuler(cmd: CommandeUV) {
+    this.annulerTarget = cmd;
+    this.showAnnulerModal = true;
   }
 
-  cancelDelete() {
-    this.showDeleteModal = false;
-    this.deleteTarget = null;
+  cancelAnnuler() {
+    this.showAnnulerModal = false;
+    this.annulerTarget = null;
   }
 
-  deleteCommande() {
-    if (!this.deleteTarget) return;
-    this.service.delete(this.deleteTarget.id).subscribe({
+  annulerCommande() {
+    if (!this.annulerTarget) return;
+
+    this.service.cancel(this.annulerTarget.id).subscribe({
       next: () => {
-        this.showToastMessage('Commande supprimée avec succès', 'success');
-        this.showDeleteModal = false;
-        this.deleteTarget = null;
+        this.showToastMessage('Commande annulée avec succès', 'success');
+        this.showAnnulerModal = false;
+        this.annulerTarget = null;
         this.loadCommandes();
       },
-      error: (err) => this.showToastMessage(err.error.message || 'Erreur lors de la suppression', 'error')
+      error: (err) =>
+        this.showToastMessage(err.error.message || 'Erreur lors de l’annulation', 'error')
     });
   }
 
@@ -284,6 +271,6 @@ loadAllModesPaiement() {
     this.toastMessage = message;
     this.toastType = type;
     this.showToast = true;
-    setTimeout(() => this.showToast = false, 3000);
+    setTimeout(() => this.showToast = false, 10000);
   }
 }

@@ -19,18 +19,23 @@ export class ReceptionComponent implements OnInit {
 
   currentPage = 1;
   lastPage = 1;
+  
 
   receptions: ReceptionUv[] = [];
   commandes: CommandeUV[] = [];
+  partenaires: any[] = [];
+
   loading = false;
   error = '';
 
   // Formulaire création
   showAddModal = false;
   formAdd = {
-    commande_uv_id: '',
+    commande_uv_id: null,
+    partenaire_id: null,
     uv_recue: 0
   };
+
 
   // Toast
   showToast = false;
@@ -45,27 +50,29 @@ export class ReceptionComponent implements OnInit {
     // Pour la modification
   showEditModal: boolean = false;
 
-  selectedReception: any = {
+  /*selectedReception: any = {
     id: null,
     uv_recue: null,
     date_reception: ''
-  };
+  };*/
 
   isUpdating: boolean = false;
 
 
   // Variables pour la suppression
-  showDeleteModal = false;
-  selectedReceptionToDelete: ReceptionUv | null = null;
+  showAnnulerModal = false;
+  selectedReceptionToCancel: ReceptionUv | null = null;
   
  // Variables pour le modal Voir
  showVoirModal = false;
- selectedCommande: any = null;
+ selectedReception: any = null;
+
+ 
 
   constructor(
-    private service: ReceptionUvService,
+    private service: ReceptionUvService,  
     private commandeService: CommandeUVService,
-    private permissionService: PermissionService
+    private permissionService: PermissionService,
   ) {}
 
   ngOnInit(): void {
@@ -78,14 +85,16 @@ export class ReceptionComponent implements OnInit {
     
     this.loadReceptions();
     this.loadCommandes();
+    this.loadPartenaires();
   }
 
-    loadReceptions(page: number = 1): void {
+  loadReceptions(page: number = 1): void {
     this.loading = true;
 
     this.service.getAll(page).subscribe({
       next: (res: any) => {
-        this.receptions = res.data; 
+
+        this.receptions = res.data ?? [];   
 
         this.currentPage = res.current_page;
         this.lastPage = res.last_page;
@@ -94,17 +103,27 @@ export class ReceptionComponent implements OnInit {
       },
         error: err => {
         console.error(err);
+        console.log(this.receptions)
         this.error = 'Erreur lors du chargement des réceptions';
         this.loading = false;
       }
     });
   }
 
+   loadPartenaires(): void {
+    this.service.getAllPartenaireWithoutPagination().subscribe({
+      next: (res: any) => {
+        this.partenaires = res;
+        //console.log(this.partenaires)
+      },    
+      error: err => console.error(err)
+    });
+  }
 
   loadCommandes(): void {
     this.commandeService.getAll().subscribe({
       next: data => {
-      this.commandes = data.data.filter((c: CommandeUV) => c.statut !== 'recue_totalement');
+      this.commandes = data.data;
 
       },
       error: err => console.error(err)
@@ -114,7 +133,7 @@ export class ReceptionComponent implements OnInit {
 
   // Modal création
   openAddModal() {
-    this.formAdd = { commande_uv_id: '', uv_recue: 0 };
+    this.formAdd = { commande_uv_id: null,partenaire_id: null, uv_recue: 0 };
     this.showAddModal = true;
   }
 
@@ -123,31 +142,47 @@ export class ReceptionComponent implements OnInit {
   }
 
   submitAdd() {
-  if (!this.formAdd.commande_uv_id || this.formAdd.uv_recue <= 0) return;
 
-  const payload = {
-    commande_uv_id: Number(this.formAdd.commande_uv_id),
-    uv_recue: Number(this.formAdd.uv_recue),
-  };
+      if (this.formAdd.uv_recue <= 0) return;
+      const payload: any = {
+        uv_recue: Number(this.formAdd.uv_recue),
+      };
 
-  this.service.create(payload).subscribe({
-    next: (res: any) => {
-      // Affiche le toast
-      this.showToastMessage(res.message, 'success');
+      if (this.formAdd.commande_uv_id) {
+        payload.commande_uv_id = Number(this.formAdd.commande_uv_id);
+      }
 
-      // Ajoute la réception directement au tableau
-      this.receptions.unshift(res.data);
+      if (this.formAdd.partenaire_id) {
+        payload.partenaire_id = Number(this.formAdd.partenaire_id);
+      }
 
-      // Ferme le modal et reset le formulaire
-      this.closeAddModal();
-      this.formAdd = { commande_uv_id: '', uv_recue: 0 };
-    },
-    error: (err) => {
-      const msg = err.error?.message || 'Erreur lors de la création';
-      this.showToastMessage(msg, 'error');
+      if (!payload.commande_uv_id && !payload.partenaire_id) {
+        this.showToastMessage('Commande ou partenaire obligatoire', 'error');
+        return;
+      }
+
+
+      this.service.create(payload).subscribe({
+        next: (res: any) => {
+          this.showToastMessage(res.message, 'success');
+          if (!Array.isArray(this.receptions)) {
+              this.receptions = [];
+            }
+          this.receptions.unshift(res.data);
+          this.closeAddModal(); 
+
+          this.formAdd = {
+            commande_uv_id: null,
+            partenaire_id: null,
+            uv_recue: 0
+          };
+        },
+        error: (err) => {
+          const msg = err.error?.message || 'Erreur lors de la création';
+          this.showToastMessage(msg, 'error');
+        }
+      });
     }
-  });
-}
 
 
 
@@ -160,20 +195,17 @@ export class ReceptionComponent implements OnInit {
 
   // Filtres appliqués
   get filteredReceptions(): ReceptionUv[] {
-    return this.receptions.filter(r => {
+    return (this.receptions ?? []).filter(r => {
       const matchesPartenaire = this.searchPartenaire
-        ? r.commande?.partenaire?.nom?.toLowerCase().includes(this.searchPartenaire.toLowerCase())
+        ? r.partenaire?.nom.toLowerCase().includes(this.searchPartenaire.toLowerCase())
         : true;
 
-      const matchesCommande = this.filterCommande
-        ? r.commande?.reference?.toLowerCase().includes(this.filterCommande.toLowerCase())
-        : true;
-
+    
       const matchesDate = this.filterDate
         ? r.date_reception?.startsWith(this.filterDate)
         : true;
 
-      return matchesPartenaire && matchesCommande && matchesDate;
+      return matchesPartenaire && matchesDate;
     });
   }
 
@@ -236,61 +268,62 @@ export class ReceptionComponent implements OnInit {
     });
 }
 
-// Ouvrir le modal de suppression
-openDeleteModal(reception: ReceptionUv) {
-  this.selectedReceptionToDelete = reception;
-  this.showDeleteModal = true;
+// Ouvrir le modal de l'anulation
+openAnnulerModal(reception: ReceptionUv) {
+  this.selectedReceptionToCancel = reception;
+  this.showAnnulerModal = true;
 }
 
 // Annuler la suppression
-cancelDelete() {
-  this.showDeleteModal = false;
-  this.selectedReceptionToDelete = null;
+cancelAnnuler() {
+  this.showAnnulerModal = false;
+  this.selectedReceptionToCancel = null;
 }
 
-// Confirmer la suppression
-deleteReception() {
-  if (!this.selectedReceptionToDelete) return;
+annulerReception() {
+  if (!this.selectedReceptionToCancel) return;
 
-  this.service.delete(this.selectedReceptionToDelete.id).subscribe({
+  this.service.annuler(this.selectedReceptionToCancel.id).subscribe({
     next: (res: any) => {
-      // Retirer du tableau local
-      this.receptions = this.receptions.filter(r => r.id !== this.selectedReceptionToDelete!.id);
 
-      this.showToastMessage(res.message || 'Réception supprimée avec succès', 'success');
+      this.receptions = this.receptions.map(r =>
+        r.id === this.selectedReceptionToCancel!.id
+          ? { ...r, statut: 'annule' }
+          : r
+      );
 
-      // Fermer le modal
-      this.cancelDelete();
+      this.showToastMessage(res.message || 'Réception annulée', 'success');
+      this.cancelAnnuler();
     },
     error: (err) => {
-      const msg = err.error?.message || 'Erreur lors de la suppression';
-      this.showToastMessage(msg, 'error');
-      this.cancelDelete();
+      this.showToastMessage(err.error?.message || 'Erreur annulation', 'error');
     }
   });
 }
 // Ouvrir le modal Voir
 openVoirModal(reception: ReceptionUv) {
   
-  this.selectedCommande = reception.commande;
-  if(this.selectedCommande){
-    this.selectedCommande.receptions = [reception]; 
+  this.selectedReception = reception;
+    if (this.selectedReception) {
+     this.selectedReception = reception;
   }
 
   this.showVoirModal = true;
 }
 closeVoir() {
   this.showVoirModal = false;
-  this.selectedCommande = null;
+  this.selectedReception = null;
 }
+
 statutColor(statut: string | undefined) {
-  switch(statut) {
-    case 'En cours': return 'bg-yellow-500/20 text-yellow-400';
-    case 'Terminé': return 'bg-green-500/20 text-green-400';
-    case 'Annulé': return 'bg-red-500/20 text-red-400';
-    default: return 'bg-gray-500/20 text-gray-400';
+    switch(statut) {
+      case 'commandee': return 'bg-yellow-500/20 text-yellow-700';
+      case 'recue_partiellement': return 'bg-blue-500/20 text-blue-700';
+      case 'recue_totalement': return 'bg-green-500/20 text-green-700';
+      default: return 'bg-gray-500/20 text-gray-400';
+    }
   }
-}
+
 
 
 }

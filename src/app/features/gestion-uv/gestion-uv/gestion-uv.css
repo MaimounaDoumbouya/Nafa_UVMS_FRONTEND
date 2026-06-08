@@ -1,0 +1,44 @@
+.nav-item {
+  position: relative;
+  padding: 8px 12px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #6b7280;
+  transition: color 0.3s ease;
+}
+
+.nav-item:hover {
+  color: #4f46e5;
+}
+
+/* active text */
+.active-link {
+  color: #4f46e5;
+}
+
+/* underline animé */
+.underline-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  width: 0;
+  background: #4f46e5;
+  transition: all 0.3s ease;
+}
+
+/* position automatique selon l'onglet actif */
+a:nth-child(1).active-link ~ .underline-bar {
+  left: 0;
+  width: 70px;
+}
+
+a:nth-child(2).active-link ~ .underline-bar {
+  left: 90px;
+  width: 90px;
+}
+
+a:nth-child(3).active-link ~ .underline-bar {
+  left: 200px;
+  width: 100px;
+}

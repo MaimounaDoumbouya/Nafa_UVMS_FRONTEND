@@ -11,45 +11,61 @@ import { Partenaire, PartenaireCreate } from '../models/partenaire';
 export class PartenaireService {
 
   private apiUrl = `${environment.apiUrl}/partenaires`;
-  
 
   constructor(private http: HttpClient) {}
 
-  // Liste
+  // =====================
+  // LISTE
+  // =====================
   getAll(page: number = 1, perPage: number = 10): Observable<any> {
-  return this.http.get(`${this.apiUrl}?page=${page}&per_page=${perPage}`);
-}
+    return this.http.get(`${this.apiUrl}?page=${page}&per_page=${perPage}`);
+  }
 
-
-  //Affiche un partenaire
+  // =====================
+  // DETAIL PARTENAIRE
+  // =====================
   get(id: number): Observable<Partenaire> {
-  return this.http.get<Partenaire>(`${this.apiUrl}/${id}`);
-}
+    return this.http.get<Partenaire>(`${this.apiUrl}/${id}`);
+  }
 
+  // =====================
+  // RESUME / BALANCE (IMPORTANT)
+  // =====================
+  getResume(id: number): Observable<any> {
+    return this.http.get(`${this.apiUrl}/${id}/resume`);
+  }
 
-  // Créer
+  // =====================
+  // CREATE
+  // =====================
   create(data: PartenaireCreate): Observable<Partenaire> {
     return this.http.post<Partenaire>(this.apiUrl, data);
   }
 
-  // Modifier
+  // =====================
+  // UPDATE
+  // =====================
   update(id: number, data: any): Observable<Partenaire> {
     return this.http.put<Partenaire>(`${this.apiUrl}/${id}`, data);
   }
 
-  // Activer
+  // =====================
+  // ACTIVER
+  // =====================
   activer(id: number): Observable<Partenaire> {
     return this.http.patch<Partenaire>(
-      `${this.apiUrl}/${id}/activer`, {}
+      `${this.apiUrl}/${id}/activer`,
+      {}
     );
   }
 
-  // Désactiver
+  // =====================
+  // DESACTIVER
+  // =====================
   desactiver(id: number): Observable<Partenaire> {
     return this.http.patch<Partenaire>(
-      `${this.apiUrl}/${id}/desactiver`, {}
+      `${this.apiUrl}/${id}/desactiver`,
+      {}
     );
   }
-
-  
 }

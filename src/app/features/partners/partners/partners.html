@@ -227,115 +227,94 @@
 
   <div class="bg-white w-full max-w-5xl p-6 rounded-2xl shadow-lg border overflow-y-auto max-h-[90vh]">
 
-    <!-- Header -->
-    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 border-b pb-3 gap-2">
-      <h2 class="text-2xl font-bold text-indigo-700">
-        Détails du partenaire
-      </h2>
-
-      <button (click)="closeVoir()"
-              class="text-gray-400 text-2xl hover:text-red-500 transition">
-        ✖
-      </button>
-    </div>
-
     <!-- Infos -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
 
       <!-- Carte partenaire -->
-      <div class="bg-gray-50 p-4 rounded-xl border shadow-sm">
-        <h3 class="text-lg font-semibold text-indigo-600 mb-2">Partenaire</h3>
+      <div class="bg-white p-6 rounded-2xl border shadow-sm">
 
-        <p><b>Nom :</b> {{ selectedPartenaire?.nom }}</p>
+        <div class="flex items-center justify-between mb-5 border-b pb-3">
+          <h3 class="text-xl font-bold text-indigo-700">
+            Informations partenaire
+          </h3>
 
-        <p>
-          <b>Statut :</b>
           <span
-            class="inline-block px-2 py-1 text-sm rounded-full font-medium"
+            class="px-3 py-1 text-sm rounded-full font-medium"
             [ngClass]="selectedPartenaire?.actif
               ? 'bg-green-100 text-green-600'
               : 'bg-red-100 text-red-500'">
-            {{ selectedPartenaire?.actif ? 'Actif' : 'Inactif' }}
-          </span>
-        </p>
 
-        <p><b>Plafond :</b> {{ selectedPartenaire?.plafond_journalier | number }}</p>
-        <p><b>Délai :</b> {{ selectedPartenaire?.delai_livraison_jours }} jours</p>
+            {{ selectedPartenaire?.actif ? 'Actif' : 'Inactif' }}
+
+          </span>
+        </div>
+
+        <div class="space-y-4 text-sm">
+
+          <div class="flex justify-between items-center border-b pb-2">
+            <span class="text-gray-500">Nom</span>
+
+            <span class="font-semibold text-gray-800">
+              {{ selectedPartenaire?.nom }}
+            </span>
+          </div>
+
+          <div class="flex justify-between items-center border-b pb-2">
+            <span class="text-gray-500">Plafond journalier</span>
+
+            <span class="font-semibold text-green-600">
+              {{ selectedPartenaire?.plafond_journalier | number }} GNF
+            </span>
+          </div>
+
+          <div class="flex justify-between items-center">
+            <span class="text-gray-500">Délai livraison</span>
+
+            <span class="font-semibold text-gray-800">
+              {{ selectedPartenaire?.delai_livraison_jours }} jours
+            </span>
+          </div>
+
+        </div>
+
       </div>
 
       <!-- Carte solde -->
-      <div class="bg-gray-50 p-4 rounded-xl border shadow-sm flex flex-col justify-center">
-        <h3 class="text-lg font-semibold text-red-500 mb-2">Solde</h3>
+     
+      <div class="relative p-6 rounded-2xl shadow-lg overflow-hidden text-white">
 
-        <p class="text-3xl font-bold text-red-500">
-          {{ selectedPartenaire?.dette | number }} UV
-        </p>
+        <!-- Dégradé fond -->
+        <div class="absolute inset-0 bg-gradient-to-br from-indigo-500 via-indigo-600 to-indigo-800"></div>
+
+        <!-- effet lumière -->
+        <div class="absolute -top-10 -right-10 w-40 h-40 bg-white/10 rounded-full blur-2xl"></div>
+        <div class="absolute -bottom-10 -left-10 w-40 h-40 bg-white/10 rounded-full blur-2xl"></div>
+
+        <!-- contenu -->
+        <div class="relative z-10 flex flex-col justify-center h-full">
+
+          <h3 class="text-lg font-semibold opacity-90">
+            Balance du partenaire 
+          </h3>
+          <div class="flex items-end gap-2 mt-3">
+
+            <p class="text-4xl font-bold">
+            {{ (selectedPartenaire?.balance?.balance || 0) | number }}
+            </p>
+
+            <span class="text-lg opacity-80 mb-1">
+              UV
+            </span>
+
+          </div>
+
+          <p class="text-sm opacity-80 mt-4">
+            Situation actuelle du partenaire
+          </p>
+
+        </div>
+
       </div>
-
-    </div>
-
-    <!-- Tableau commandes -->
-    <div class="bg-white p-4 rounded-xl border shadow-sm overflow-x-auto">
-
-      <h3 class="text-lg font-semibold text-indigo-600 mb-3">
-        Commandes du partenaire
-      </h3>
-
-      <table class="w-full text-sm min-w-[600px]">
-
-        <thead class="bg-indigo-50 text-indigo-700">
-          <tr>
-            <th class="p-2 text-left">Référence</th>
-            <th class="p-2 text-left">Date</th>
-            <th class="p-2 text-left">UV commandée</th>
-            <th class="p-2 text-left">UV reçue</th>
-            <th class="p-2 text-left">Reste</th>
-            <th class="p-2 text-left">Statut</th>
-          </tr>
-        </thead>
-
-        <tbody>
-
-          <tr *ngFor="let cmd of selectedPartenaire?.commandes"
-              class="border-t border-gray-200 hover:bg-indigo-50 transition">
-
-            <td class="p-2">{{ cmd.reference }}</td>
-
-            <td class="p-2">
-              {{ cmd.created_at | date:'dd/MM/yyyy' }}
-            </td>
-
-            <td class="p-2">
-              {{ cmd.uv_commandee | number }}
-            </td>
-
-            <td class="p-2">
-              {{ cmd.uv_recue | number }}
-            </td>
-
-            <td class="p-2 text-red-500 font-semibold">
-              {{ cmd.reste_uv | number }}
-            </td>
-
-            <td class="p-2">
-              <span [ngClass]="statutColor(cmd.statut)"
-                    class="px-2 py-1 rounded text-xs">
-                {{ cmd.statut }}
-              </span>
-            </td>
-
-          </tr>
-
-          <!-- Aucun -->
-          <tr *ngIf="selectedPartenaire?.commandes?.length === 0">
-            <td colspan="6" class="text-center p-4 text-gray-400">
-              Aucune commande
-            </td>
-          </tr>
-
-        </tbody>
-
-      </table>
 
     </div>
 

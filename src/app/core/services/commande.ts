@@ -45,6 +45,11 @@ export class CommandeUVService {
   delete(id: number): Observable<any> {
     return this.http.delete(`${this.apiUrl}/${id}`);
   }
+  
+  cancel(id: number): Observable<any> {
+    return this.http.patch(`${this.apiUrl}/${id}/annuler`, {});
+  }
+
   getById(id: number): Observable<CommandeUV> {
     return this.http.get<CommandeUV>(`${this.apiUrl}/${id}`);
   }

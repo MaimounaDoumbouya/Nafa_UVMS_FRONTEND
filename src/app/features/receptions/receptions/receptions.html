@@ -44,11 +44,12 @@
         <tr>
           <th class="p-3 text-left">N°</th>
           <th class="p-3 text-left">Réception</th>
-          <th class="p-3 text-left">Ref commande</th>
           <th class="p-3 text-left">Partenaire</th>
           <th class="p-3 text-left">UV reçues</th>
-          <th class="p-3 text-left">Date réception</th>
+          <th class="p-3 text-left">Statut</th>
           <th class="p-3 text-left">Créé par</th>
+          <th class="p-3 text-left">Date ajout</th>
+          <th class="p-3 text-left">Date modif</th>
           <th class="p-3 text-center">Action</th>
         </tr>
       </thead>
@@ -58,14 +59,24 @@
             class="border-t hover:bg-indigo-50">
           <td class="p-3">{{ i + 1 }}</td>
           <td class="p-3">{{ r.reference || 'Non défini' }}</td>
-          <td class="p-3">{{ r.commande?.reference || 'Non défini' }}</td>
-          <td class="p-3">{{ r.commande?.partenaire?.nom || 'Non défini' }}</td>
+          <td class="p-3">{{ r.partenaire?.nom || 'Non défini' }}</td>
           <td class="p-3 font-semibold text-green-600">{{ r.uv_recue | number }}</td>
-          <td class="p-3">{{ r.date_reception | date:'dd/MM/yyyy' }}</td>
+          <td class="p-3">
+          <span class="px-2 py-1 rounded-full text-xs font-medium"
+                [ngClass]="r.statut === 'actif'
+                  ? 'bg-green-100 text-green-700'
+                  : 'bg-red-100 text-red-700'">
+
+            {{ r.statut === 'actif' ? 'Actif' : 'Annulé' }}
+          </span>
+          
+        </td>
           <td class="p-3">{{ r.createur?.name || 'Non défini' }}</td>
+          <td class="p-3">{{ r.created_at | date:'dd/MM/yyyy HH:mm:ss' }}</td>
+          <td class="p-3">{{ r.updated_at | date:'dd/MM/yyyy HH:mm:ss' }}</td>
 
           <td class="p-3 text-center">
-            <div class="flex flex-wrap justify-center gap-2 text-xs sm:text-sm">
+            <div class="flex flex-wrapn justify-self-center gap-2 text-xs sm:text-sm">
               <button *ngIf="permissions?.receptionUv?.view" (click)="openVoirModal(r)"
                       class="text-indigo-600 hover:underline">
                 Voir
@@ -76,9 +87,9 @@
                 Modifier
               </button>
 
-              <button *ngIf="permissions?.receptionUv?.delete" (click)="openDeleteModal(r)"
+              <button *ngIf="permissions?.receptionUv?.delete && r.statut === 'actif'" (click)="openAnnulerModal(r)"
                       class="text-red-600 hover:underline">
-                Supprimer
+                Annuler
               </button>
             </div>
           </td>
@@ -147,16 +158,19 @@
     <form (ngSubmit)="submitAdd()" class="space-y-5">
 
       <div class="space-y-1">
-        <label class="text-sm text-slate-500">Réf commande</label>
+        <label class="text-sm text-slate-500">Partenaire</label>
 
-        <select [(ngModel)]="formAdd.commande_uv_id" name="commande_uv_id" required
+        <select [(ngModel)]="formAdd.partenaire_id" name="partenaire_id" [disabled]="!!formAdd.commande_uv_id"
                 class="w-full bg-slate-100 px-3 py-2 rounded outline-none focus:ring-2 focus:ring-indigo-500 text-slate-800">
 
-          <option value="">-- Sélectionner --</option>
-          <option *ngFor="let c of commandes" [value]="c.id">{{ c.reference }}</option>
+          <option value="">-- Sélectionner un partenaire --</option>
+          <option *ngFor="let p of partenaires" [value]="p.id">
+            {{ p.nom }}
+          </option>
 
         </select>
       </div>
+
 
       <div class="space-y-1">
         <label class="text-sm text-slate-500">UV reçues</label>
@@ -243,29 +257,29 @@
 </div>
 
 
-<!-- ================== MODAL SUPPRESSION ================== -->
-<div *ngIf="showDeleteModal" class="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50">
+<!-- ================== MODAL ANNULATION ================== -->
+<div *ngIf="showAnnulerModal" class="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50">
 
   <div class="bg-white border border-slate-200 shadow-2xl rounded-2xl w-full max-w-md p-6 space-y-5 animate-fadeIn">
 
     <div class="text-center">
-      <h3 class="text-xl font-bold text-red-600">⚠️ Confirmation</h3>
+      <h3 class="text-xl font-bold text-red-600">⚠️ Annulation</h3>
 
       <p class="text-slate-500 mt-2">
-        Êtes-vous sûr de vouloir supprimer cette réception ? Cette action est irréversible.
+        Êtes-vous sûr de vouloir annuler cette réception ? Cette action est irréversible.
       </p>
     </div>
 
     <div class="flex justify-center gap-4 pt-4 border-t border-slate-200">
 
-      <button (click)="cancelDelete()"
+      <button (click)="cancelAnnuler()"
               class="px-4 py-2 bg-slate-100 text-slate-700 hover:bg-slate-200 rounded-lg transition">
-        Annuler
+        Retour
       </button>
 
-      <button (click)="deleteReception()"
+      <button (click)="annulerReception()"
               class="px-4 py-2 bg-red-600 text-white hover:bg-red-500 rounded-lg transition">
-        Supprimer
+        Confirmer
       </button>
 
     </div>
@@ -297,21 +311,20 @@
       <div class="bg-slate-50 p-4 rounded-xl shadow-sm border border-slate-200">
         <h3 class="text-lg font-semibold text-indigo-600 mb-2">Commande</h3>
 
-        <p class="text-slate-700"><b>ID :</b> {{ selectedCommande?.id }}</p>
-        <p class="text-slate-700"><b>Référence :</b> {{selectedCommande?.reference}}</p>
+        <p class="text-slate-700"><b>ID :</b> {{ selectedReception?.id }}</p>
+        <p class="text-slate-700"><b>Référence :</b> {{selectedReception?.reference}}</p>
+        <p class="text-slate-700"><b>UV Reçue :</b> {{ selectedReception?.uv_recue | number }}</p>
+        <p class="text-slate-700"><b>Date d'ajout :</b> {{ selectedReception?.created_at | date:'dd/MM/yyyy  HH:mm:ss' }}</p>
+        <p class="text-slate-700"><b>Date de Modification:</b> {{ selectedReception?.updated_at | date:'dd/MM/yyyy  HH:mm:ss' }}</p>
 
-        <p class="text-green-600"><b>Montant :</b> {{ selectedCommande?.montant_commande|number }}</p>
-        <p class="text-slate-700"><b>UV Commandée :</b> {{ selectedCommande?.uv_commandee |number }}</p>
-        <p class="text-slate-700"><b>UV Reçue :</b> {{ selectedCommande?.uv_recue | number }}</p>
+       <p class="text-slate-700"><b>Statut:</b> <span class="px-2 py-1 rounded-full text-xs font-medium"
+                [ngClass]="selectedReception.statut === 'actif'
+                  ? 'bg-green-100 text-green-700'
+                  : 'bg-red-100 text-red-700'">
 
-        <p class="text-red-600"><b>Reste :</b> {{ selectedCommande?.reste_uv |number }}</p>
-
-        <p class="text-slate-700"><b>Date :</b> {{ selectedCommande?.created_at | date:'dd/MM/yyyy' }}</p>
-
-        <span class="inline-block mt-2 px-2 py-1 text-sm rounded-full font-medium"
-              [ngClass]="statutColor(selectedCommande?.statut)">
-          {{ selectedCommande?.statut }}
-        </span>
+            {{ selectedReception.statut === 'actif' ? 'Actif' : 'Annulé' }}
+          </span>
+        </p>
 
       </div>
 
@@ -319,62 +332,16 @@
 
         <h3 class="text-lg font-semibold text-indigo-600 mb-2">Partenaire</h3>
 
-        <p class="text-slate-700"><b>Nom :</b> {{ selectedCommande?.partenaire?.nom }}</p>
+        <p class="text-slate-700"><b>Nom :</b> {{ selectedReception?.partenaire?.nom }}</p>
 
         <p class="text-slate-700">
           <b>Statut :</b>
-
           <span 
             class="inline-block px-2 py-1 text-sm rounded-full font-medium"
-            [ngClass]="selectedCommande?.partenaire?.actif ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600'">
-
-            {{ selectedCommande?.partenaire?.actif ? 'Actif' : 'Inactif' }}
-
+            [ngClass]="selectedReception?.partenaire?.actif ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600'">
+            {{ selectedReception?.partenaire?.actif ? 'Actif' : 'Inactif' }}
           </span>
         </p>
-
-      </div>
-
-    </div>
-
-    <!-- Réception -->
-    <div class="bg-slate-50 p-4 rounded-xl shadow-sm border border-slate-200">
-
-      <h3 class="text-lg font-semibold text-indigo-600 mb-3">Réception</h3>
-
-      <div class="overflow-x-auto">
-
-        <table class="w-full text-sm border border-slate-200 rounded-lg">
-
-          <thead class="bg-indigo-50 text-slate-700">
-            <tr>
-              <th class="p-2 text-left">Date</th>
-              <th class="p-2 text-left">UV</th>
-              <th class="p-2 text-left">Référence</th>
-              <th class="p-2 text-left">Créé par</th>
-            </tr>
-          </thead>
-
-          <tbody>
-
-            <tr *ngFor="let rec of selectedCommande?.receptions"
-                class="hover:bg-indigo-50 transition cursor-pointer">
-
-              <td class="p-2 text-slate-700">{{ rec.date_reception | date:'dd/MM/yyyy'}}</td>
-              <td class="p-2 text-slate-700">{{ rec.uv_recue }}</td>
-              <td class="p-2 text-slate-700">{{ rec.reference || rec.reference_partenaire }}</td>
-              <td class="p-2 text-slate-700">{{ rec.createur?.name }}</td>
-
-            </tr>
-
-            <tr *ngIf="selectedCommande?.receptions?.length === 0">
-              <td colspan="4" class="text-center p-4 text-slate-400">
-                Aucune réception
-              </td>
-            </tr>
-
-          </tbody>
-        </table>
 
       </div>
 

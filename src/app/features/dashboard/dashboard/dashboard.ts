@@ -1,19 +1,29 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { DashboardResponse } from '../../../core/models/dashboard';
-import { DashboardService } from '../../../core/services/dashboard';
 import { RouterModule } from '@angular/router';
-import { Partenaire } from '../../../core/models/dashboard';
+import { DashboardService } from '../../../core/services/dashboard';
 
 @Component({
   selector: 'app-dashboard',
-  templateUrl: './dashboard.html',
-  imports: [CommonModule, RouterModule]
+  standalone: true,
+  imports: [CommonModule, RouterModule],
+  templateUrl: './dashboard.html'
 })
 export class DashboardComponent implements OnInit {
 
-  dashboard!: DashboardResponse;
-  loading = true;
+  loading = false;
+
+  dashboard: any = {
+    stats: {
+      total_balance_today: 0,
+      total_commandes_today: 0,
+      total_receptions_today: 0,
+      total_partenaires: 0
+    },
+    balances: [],
+    recent_commandes: [],
+    recent_receptions: []
+  };
 
   constructor(private dashboardService: DashboardService) {}
 
@@ -21,25 +31,58 @@ export class DashboardComponent implements OnInit {
     this.loadDashboard();
   }
 
-  private loadDashboard(): void {
+  loadDashboard(): void {
+    this.loading = true;
+
     this.dashboardService.getDashboard().subscribe({
-      next: (data) => {
-        this.dashboard = data;
+      next: (res: any) => {
+
+        this.dashboard = {
+          stats: res.stats,
+          balances: res.balances ?? [],
+          recent_commandes: res.recent_commandes ?? [],
+          recent_receptions: res.recent_receptions ?? []
+        };
+
         this.loading = false;
       },
-      error: (error) => {
-        console.error('Erreur Dashboard API', error);
+      error: (err) => {
+        console.error(err);
         this.loading = false;
       }
     });
   }
-   statutColor(statut: string) {
+
+  statutColor(statut: string): string {
     switch (statut) {
-      case 'commandee': return 'bg-yellow-500/20 text-yellow-700';
-      case 'recue_partiellement': return 'bg-blue-500/20 text-blue-700';
-      case 'recue_totalement': return 'bg-green-500/20 text-green-700';
-      case 'en_retard': return 'bg-red-500/20 text-red-700';
-      default: return 'bg-gray-500/20 text-gray-700';
+      case 'actif': return 'bg-green-100 text-green-700';
+      case 'annule': return 'bg-red-100 text-red-700';
+      default: return 'bg-gray-100 text-gray-600';
     }
   }
+
+  /**
+   * TEXTE STATUT
+   */
+  getStatut(balance: number): string {
+    const b = Number(balance);
+
+    if (b === 0) return 'Équilibre';
+    if (b > 0) return 'Crédit';
+    return 'Dette';
+  }
+
+  /**
+   * STYLE STATUT
+   */
+  getStatutClass(balance: number): string {
+    const b = Math.round(Number(balance) * 100) / 100;
+
+    if (b === 0) return 'bg-green-100 text-green-700';
+    if (b > 0) return 'bg-yellow-100 text-yellow-700';
+    return 'bg-red-100 text-red-700';
+  }
+
+  
+
 }

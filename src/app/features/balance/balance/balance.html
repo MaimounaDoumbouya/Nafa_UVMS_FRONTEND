@@ -1,0 +1,156 @@
+<div class="space-y-6 px-3 sm:px-0 bg-white text-gray-800">
+
+  <!-- HEADER -->
+<div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
+
+  <div>
+    <h2 class="text-xl sm:text-2xl font-bold text-indigo-700">
+      Balance UV
+    </h2>
+    <p class="text-sm text-gray-500">
+      Suivi des balances par partenaire
+    </p>
+  </div>
+
+  <!-- ACTION BUTTON -->
+  <div class="flex gap-2">
+
+    <button
+      (click)="downloadReport()"
+      class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg shadow flex items-center gap-2"
+    >
+      📊 Télécharger rapport
+    </button>
+
+  </div>
+
+</div>
+
+  <div class="flex flex-col sm:flex-row gap-3 mb-4">
+
+    <!-- FILTRE NOM -->
+    <input
+      type="text"
+      placeholder="Rechercher un partenaire..."
+      class="border p-2 rounded w-full sm:w-1/2"
+      [(ngModel)]="searchTerm"
+      (input)="applyFilters()"
+    />
+
+    <!-- FILTRE STATUT -->
+    <select
+      class="border p-2 rounded w-full sm:w-1/2"
+      [(ngModel)]="statusFilter"
+      (change)="applyFilters()"
+    >
+      <option value="">Tous les statuts</option>
+      <option value="credit">Crédit</option>
+      <option value="dette">Dette</option>
+      <option value="equilibre">Équilibre</option>
+    </select>
+
+</div>
+
+  <!-- LOADING -->
+  <div *ngIf="loading" class="text-center text-gray-500 py-6">
+    Chargement des balances...
+  </div>
+
+  <!-- TABLE -->
+  <div *ngIf="!loading" class="overflow-x-auto bg-white border rounded-xl shadow mt-4">
+
+    <table class="w-full min-w-[700px] text-sm">
+
+      <thead class="bg-indigo-50 text-indigo-700">
+        <tr>
+          <th class="p-3 text-left">N°</th>
+          <th class="p-3 text-left">Partenaire</th>
+          <th class="p-3 text-left">Balance</th>
+          <th class="p-3 text-left">Statut</th>
+          
+        </tr>
+      </thead>
+
+      <tbody>
+
+        <tr *ngFor="let b of filteredBalances; let i = index"
+            class="border-t hover:bg-indigo-50 transition">
+
+          <!-- N° -->
+          <td class="p-3 font-semibold">
+            {{ i + 1 }}
+          </td>
+
+          <!-- PARTENAIRE -->
+          <td class="p-3 font-medium">
+            {{ b.partenaire?.nom }}
+          </td> 
+
+          <!-- BALANCE -->
+          <td class="p-3 font-bold"
+              [ngClass]="b.balance >= 0 ? 'text-green-600' : 'text-red-600'">
+
+            {{ b.balance | number }}
+
+          </td>
+
+          <!-- STATUT -->
+          <td class="p-3">
+
+            <span class="px-2 py-1 rounded-full text-xs font-medium"
+                  [ngClass]="getStatutClass(b.balance)">
+
+              {{ getStatut(b.balance) }}
+
+            </span>
+
+          </td>
+
+        </tr>
+
+        <!-- EMPTY -->
+        <tr *ngIf="balances.length === 0">
+          <td colspan="4" class="text-center p-4 text-gray-500">
+            Aucune balance trouvée
+          </td>
+        </tr>
+
+      </tbody>
+
+    </table>
+  </div>
+  <!-- Pagination -->
+  <div class="flex items-center justify-between mt-4">
+
+    <div class="text-sm text-gray-500">
+      Page {{ currentPage }} sur {{ lastPage }}
+    </div>
+
+    <div class="flex gap-2">
+
+      <button
+        (click)="loadBalances(currentPage - 1)"
+        [disabled]="currentPage === 1"
+        class="px-3 py-1 bg-gray-100 rounded disabled:opacity-50">
+        ⬅
+      </button>
+
+      <button
+        *ngFor="let p of [].constructor(lastPage); let i = index"
+        (click)="loadBalances(i + 1)"
+        [class.bg-indigo-600]="currentPage === i + 1"
+        [class.text-white]="currentPage === i + 1"
+        class="px-3 py-1 rounded bg-gray-100">
+        {{ i + 1 }}
+      </button>
+
+      <button
+        (click)="loadBalances(currentPage + 1)"
+        [disabled]="currentPage === lastPage"
+        class="px-3 py-1 bg-gray-100 rounded disabled:opacity-50">
+        ➡
+      </button>
+
+    </div>
+  </div>
+</div>

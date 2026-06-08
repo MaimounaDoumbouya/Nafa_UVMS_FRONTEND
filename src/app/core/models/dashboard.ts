@@ -1,76 +1,43 @@
-//Dashboard
-export interface DashboardResponse {
-  commandes: DashboardCommandes;
-  receptions: DashboardReceptions;
-  partenaires: DashboardPartenaires;
-  deblocage: DashboardDeblocage;
-  dernieres_commandes: CommandeUv[];
-  dernieres_receptions: ReceptionUv[];
-  dettes: DashboardDette[];
-}
-
-//Commandes
-export interface DashboardCommandes {
-  total: number;
-  somme: number;
-  par_statut: CommandesParStatut;
-}
-
-export interface CommandesParStatut {
-  commande: number;
-  recu_partiel: number;
-  recu_total: number;
-  en_retard: number;
-}
-
-//Receptions
-export interface DashboardReceptions {
-  total: number;
-  somme: number;
-}
-
-//Partenaires
-export interface DashboardPartenaires {
-  total: number;
-}/* ===== Listes ===== */
-
-//deblocage
-export interface DashboardDeblocage {
-  montant_jour: number;
-}
-
-
-
-//Liste commande
-export interface CommandeUv {
-  id: number;
-  reference: string;
-  montant_commande: number;
-  uv_commandee: number;
-  uv_recue:number;
-  reste_uv:number;
+export interface DashboardBalance {
+  partenaire: {
+    id: number;
+    nom: string;
+  };
+  balance: number;
   statut: string;
-  partenaire?: Partenaire;
-  created_at: string;
 }
 
-//List reception
-export interface ReceptionUv {
+export interface DashboardStats {
+  total_balance_jour: number;
+  total_commandes_jour: number;
+  total_receptions_jour: number;
+  total_partenaires: number;
+}
+
+export interface DashboardCommande {
   id: number;
   reference: string;
-  uv_recue: number;
-  commande?: CommandeUv;
+  partenaire: {
+    nom: string;
+  };
+  uv_commandee: number;
   created_at: string;
+  updated_ad: string
 }
 
-export interface Partenaire {
+export interface DashboardReception {
   id: number;
-  nom: string;
+  reference: string;
+  partenaire: {
+    nom: string;
+  };
+  uv_recue: number;
+  date_reception: string;
 }
 
-// Dettes
-export interface DashboardDette {
-  id: number;
-  nom: string;
-  dette: number;
+export interface DashboardResponse {
+  stats: DashboardStats;
+  balances: DashboardBalance[];
+  commandes_recentes: DashboardCommande[];
+  receptions_recentes: DashboardReception[];
 }

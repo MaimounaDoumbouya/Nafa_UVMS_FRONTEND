@@ -1,4 +1,4 @@
-import { CommandeUv } from "./dashboard";
+import { CommandeUV } from "./commande";
 
 export interface Partenaire {
   id: number;
@@ -8,9 +8,12 @@ export interface Partenaire {
   delai_livraison_jours: number;
   created_at: string;
 
-  
-  dette?: number;
-  commandes?: CommandeUv[];
+    balance?: {
+    balance: number;
+  };
+  statut?: 'dette' | 'credit' | 'equilibre';
+
+  commandes?: CommandeUV[];
 }
 
 
